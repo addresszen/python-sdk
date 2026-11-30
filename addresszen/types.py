@@ -37,14 +37,14 @@ class DeleteLicenseeResult(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    deleted: Annotated[float, Field(examples=[1], ge=0.0)]
+    deleted: Annotated[int, Field(examples=[1], ge=0)]
 
 
 class DeleteConfigResult(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    deleted: Annotated[float, Field(examples=[1], ge=0.0)]
+    deleted: Annotated[int, Field(examples=[1], ge=0)]
 
 
 class AvailableContext(BaseModel):
@@ -270,7 +270,7 @@ class UsaCassVerifiedAddress(BaseModel):
     dpv_no_stat: Annotated[
         str,
         Field(
-            description="Delivery Point Validation (DPV) NoStat code.\n\nIndicates whether the address is a vacant property, it receives mail as a part of a drop, or it does not have an established delivery yet.\n\nPossible values:\n- 'Y'\tConfirmed\n- 'N'\tNot confirmed\n- '' Empty string if address is not DPV validated.\n"
+            description="Delivery Point Validation (DPV) NoStat code.\n\nIndicates whether the address is a vacant property, it receives mail as a part of a drop or it does not have an established delivery yet.\n\nPossible values:\n- 'Y'\tConfirmed\n- 'N'\tNot confirmed\n- '' Empty string if address is not DPV validated.\n"
         ),
     ]
     dpv_vacant: Annotated[
@@ -1314,7 +1314,7 @@ class AbpAddress(BaseModel):
     classification_code: Annotated[
         str | None,
         Field(
-            description="Current AddressBase classification code (e.g. `RD` residential,\n`CR` commercial retail). Top-level categories: `R` Residential,\n`C` Commercial, `L` Land, `M` Military, `O` Other, `P` Parent shell,\n`U` Unclassified, `X` Dual use, `Z` Object of interest. NULL when no\ncurrent classification row exists for the UPRN.\n",
+            description="Current AddressBase classification code, passed through verbatim at\nwhatever level the custodian recorded. Usually tertiary (e.g. `RD03`\nsemi-detached, `RD04` terraced, `RD06` self-contained flat, `CR01`\nretail), but can be quaternary (`LP03PA`), secondary (`RD`) or primary\n(`C`). Match on prefix rather than equality. Top-level categories: `R` Residential,\n`C` Commercial, `L` Land, `M` Military, `O` Other, `P` Parent shell,\n`U` Unclassified, `X` Dual use, `Z` Object of interest. NULL when no\ncurrent classification row exists for the UPRN.\n",
             max_length=6,
             title="Classification Code",
         ),
@@ -5304,11 +5304,11 @@ class Daily(BaseModel):
         ),
     ]
     count: Annotated[
-        float,
+        int,
         Field(
             description="The number of lookups performed by the licensee on the day represented by `licensees.daily.updatedAt`",
             examples=[232],
-            ge=0.0,
+            ge=0,
         ),
     ]
     updatedAt: Annotated[
@@ -6203,251 +6203,6 @@ type NativeRecord = Annotated[
 ]
 
 
-class RetrieveAddressResult(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: ID
-    dataset: Dataset
-    country_iso: CountryISO
-    country_iso_2: CountryISO2
-    country: Country
-    language: Language
-    primary_number: Annotated[
-        str,
-        Field(
-            description="Building, house, rural route, contract box or PO Box number. The numeric or alphanumeric component of an address preceding the street name.",
-            title="Primary Number",
-        ),
-    ]
-    secondary_number: Annotated[
-        str, Field(description="Number of the subunit, apartment, suite etc.", title="Secondary Number")
-    ]
-    plus_4_code: Annotated[str, Field(description="4-digit ZIP add-on code. USPS addresses only.", title="Plus 4 Code")]
-    line_1: Annotated[
-        str,
-        Field(
-            description="The primary delivery line (usually the street address) of the address.",
-            title="First Address Line",
-        ),
-    ]
-    line_2: Annotated[
-        str,
-        Field(
-            description="Secondary delivery line of the address. Typically populated if the first line is the firm or building name.",
-            title="Second Address Line",
-        ),
-    ]
-    last_line: Annotated[
-        str,
-        Field(
-            description="Final line of the address, comprising city, state or region and postal code.",
-            title="Last Line",
-        ),
-    ]
-    zip_code: Annotated[
-        str,
-        Field(
-            description="Postal code identifying the delivery area. For US addresses this is the 5-digit ZIP Code.",
-            title="ZIP Code",
-        ),
-    ]
-    zip_plus_4_code: Annotated[
-        str,
-        Field(
-            description="Nine-digit code that identifies a small geographic delivery area serviceable by a single carrier; appears in the last line of the address on a mail piece. USPS addresses only.",
-            title="ZIP + 4 Code",
-        ),
-    ]
-    update_key_number: Annotated[
-        str,
-        Field(
-            description="Key that uniquely identifies the source dataset record. For USPS this is the Update Key Number: a database segment code (V1, V2, W1, W2, X1, X2, Y1, Y2, Z1 or Z2) followed by eight alphanumeric characters. It is fixed for the life of the record and is not used in address matching.",
-            title="Update Key Number",
-        ),
-    ]
-    record_type_code: Annotated[
-        str,
-        Field(
-            description="An alphabetic value identifying the type of USPS record backing the address.\n\n- G = General delivery\n- H = High-rise\n- F = Firm\n- S = Street\n- P = PO Box\n- R = Rural route/contract\n- M = Multi-carrier",
-            title="Record Type Code",
-        ),
-    ]
-    carrier_route_id: Annotated[
-        str,
-        Field(
-            description='A 4-character ID identifying the USPS postal route for the address. The first character indicates the route type:\n\n- "B" indicates PO Box\n- "H" indicates highway\n- "C" indicates city\n- "G" indicates general\n- "R" indicates rural',
-            title="Carrier Route ID",
-        ),
-    ]
-    street_pre_directional_abbreviation: Annotated[
-        str,
-        Field(
-            description="A geographic direction that precedes the street name.",
-            title="Street Pre-Directional Abbreviation",
-        ),
-    ]
-    street_name: Annotated[
-        str,
-        Field(
-            description="The official name of the street as assigned by the local governing authority. Contains the street name only, without directionals (EAST, WEST, etc.) or suffixes (ST, DR, BLVD, etc.). May also contain literals such as PO BOX, GENERAL DELIVERY, USS, PSC or UNIT.",
-            title="Street Name",
-        ),
-    ]
-    street_suffix_abbreviation: Annotated[
-        str,
-        Field(
-            description="Standard abbreviation for the trailing designator in a street address.",
-            title="Street Suffix Abbreviation",
-        ),
-    ]
-    street_post_directional_abbreviation: Annotated[
-        str,
-        Field(
-            description="A geographic direction that follows the street name.",
-            title="Street Post Directional Abbreviation",
-        ),
-    ]
-    building_or_firm_name: Annotated[
-        str,
-        Field(
-            description="The name of a company, building, apartment complex, shopping center or other distinguishing secondary address information.",
-            title="Building or Firm Name",
-        ),
-    ]
-    address_secondary_abbreviation: Annotated[
-        str,
-        Field(
-            description="A descriptive code identifying the type of secondary range held in the secondary number field, e.g. apartment, suite or trailer.",
-            title="Address Secondary Abbreviation",
-        ),
-    ]
-    base_alternate_code: Annotated[
-        str,
-        Field(
-            description='Code specifying whether the backing USPS record is a base (preferred) or alternate record.\n\nBase records ("B") can represent a range of addresses or an individual address, such as a firm record. Alternate records ("A") are individual delivery points. Base records are generally preferred over alternate records.\n\nGovernment deliveries are only listed on alternate records, with the appropriate government building indicator set.',
-            title="Base Alternate Code",
-        ),
-    ]
-    lacs_status_indicator: Annotated[
-        str,
-        Field(
-            description="The Locatable Address Conversion Service (LACS) indicator marks USPS records converted to the LACS system, which lets mailers convert a rural route address to a city-style address so emergency services can locate it.\n\n- L = LACS address: the old (usually rural-route) address that has been converted\n- Blank = Not applicable",
-            title="LACS Status Indicator",
-        ),
-    ]
-    government_building_indicator: Annotated[
-        str,
-        Field(
-            description="An alphabetic value identifying the type of government agency at the delivery point and/or whether a firm is the only delivery at an address.\n\n- A = City government building, alternates only\n- B = Federal government building, alternates only\n- C = State government building, alternates only\n- D = Firm only, base and alternates\n- E = City government building and firm only, alternates only\n- F = Federal government building and firm only, alternates only\n- G = State government building and firm only, alternates only",
-            title="Government Building Indicator",
-        ),
-    ]
-    state_abbreviation: Annotated[
-        str,
-        Field(
-            description='Abbreviated name of the state, province or region. For US addresses this is the 2-character state, territory or armed forces designation ("AA", "AE" or "AP" for APO/FPO/DPO).',
-            title="State Abbreviation",
-        ),
-    ]
-    state: Annotated[str, Field(description="Full name of the state, province or region.", title="State")]
-    municipality_city_state_key: Annotated[
-        str, Field(description="Municipality City State Key. Currently blank.", title="Municipality City State Key")
-    ]
-    urbanization_city_state_key: Annotated[
-        str,
-        Field(
-            description="An index to the USPS City State file that provides the urbanization name for this delivery range.",
-            title="Urbanization City State Key",
-        ),
-    ]
-    preferred_last_line_city_state_key: Annotated[
-        str,
-        Field(
-            description="An index to the USPS City State product record that provides the preferred last-line name for this address range.",
-            title="Preferred Last Line City State Key",
-        ),
-    ]
-    county: Annotated[
-        str,
-        Field(
-            description="Name of the county, parish or equivalent administrative area. Blank for APO/FPO/DPO addresses.",
-            title="County Name",
-        ),
-    ]
-    city: Annotated[
-        str,
-        Field(
-            description="City or town name used for mailing; appears in the last line of the address.",
-            title="City Name",
-        ),
-    ]
-    city_abbreviation: Annotated[
-        str,
-        Field(
-            description='A standard 13-character abbreviation for a city/state name. Only used for names longer than 13 characters with a city state mailing name indicator of "Y"; blank otherwise.',
-            title="City State Name Abbreviation",
-        ),
-    ]
-    preferred_city: Annotated[
-        str,
-        Field(
-            description="The default preferred or alternate preferred last-line name for a ZIP Code.",
-            title="Preferred Last Line City State Name",
-        ),
-    ]
-    city_state_name_facility_code: Annotated[
-        str,
-        Field(
-            description="The type of locale identified in the city/state name. The facility may be a USPS facility, such as a post office, station or branch, or a non-postal place name.\n\n- B = Branch\n- C = Community post office (CPO)\n- N = Non-postal community name, former USPS facility, or place name\n- P = Post Office\n- S = Station\n- U = Urbanization",
-            title="City State Name Facility Code",
-        ),
-    ]
-    zip_classification_code: Annotated[
-        str,
-        Field(
-            description="Describes the type of ZIP area a 5-digit ZIP Code serves, e.g. a single educational institution, post office boxes only or a single address with unusually high mail volume.\n\n- M = Military ZIP Code\n- P = ZIP Code having only Post Office Boxes\n- U = Unique ZIP Code (ZIP assigned to a single organization)\n- Blank = Standard ZIP with many addresses assigned to it",
-            title="ZIP Classification Code",
-        ),
-    ]
-    city_state_mailing_name_indicator: Annotated[
-        str,
-        Field(
-            description="Specifies whether the city state name can be used as the last line of an address on a mail piece.\n\n- Y = City/state name is a USPS-approved mailing name\n- N = City/state name is not approved for mailing purposes",
-            title="City State Mailing Name Indicator",
-        ),
-    ]
-    carrier_route_rate_sortation: Annotated[
-        str,
-        Field(
-            description="Identifies where automation Carrier Route rates are available and where the commingling of automation and non-automation mail, including Enhanced Carrier Routes and 5-digit presort, on the same pallet or in the same container is allowed.",
-            title="Carrier Route Rate Sortation and Merged 5-Digit Indicator",
-        ),
-    ]
-    finance_number: Annotated[
-        str | float,
-        Field(
-            description="A code assigned to USPS facilities (primarily Post Offices) to collect cost and statistical data and compile revenue and expense data.",
-            title="Finance Number",
-        ),
-    ]
-    congressional_district_number: Annotated[
-        str | float,
-        Field(
-            description='A standard value identifying a geographic area within the United States served by a member of the U.S. House of Representatives. Blank for APO/FPO/DPO addresses. If there is only one member of Congress within a state, the code will be "AL" (at large).',
-            title="Congressional District Number",
-        ),
-    ]
-    county_number: Annotated[
-        str | float,
-        Field(
-            description='The Federal Information Processing Standard (FIPS) code assigned to a given county or parish within a state. In Alaska it identifies a region within the state. Blank for APO/FPO/DPO addresses whose record type is "S", "H" or "F".',
-            title="County Number",
-        ),
-    ]
-    native: NativeRecord | None = None
-
-
 class Address(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -6644,7 +6399,7 @@ class Address(BaseModel):
     city_state_name_facility_code: Annotated[
         str,
         Field(
-            description="The type of locale identified in the city/state name. The facility may be a USPS facility, such as a post office, station or branch, or a non-postal place name.\n\n- B = Branch\n- C = Community post office (CPO)\n- N = Non-postal community name, former USPS facility, or place name\n- P = Post Office\n- S = Station\n- U = Urbanization",
+            description="The type of locale identified in the city/state name. The facility may be a USPS facility, such as a post office, station or branch, or a non-postal place name.\n\n- B = Branch\n- C = Community post office (CPO)\n- N = Non-postal community name, former USPS facility or place name\n- P = Post Office\n- S = Station\n- U = Urbanization",
             title="City State Name Facility Code",
         ),
     ]
@@ -6693,6 +6448,9 @@ class Address(BaseModel):
     native: NativeRecord | None = None
 
 
+type RetrieveAddressResult = Address
+
+
 class UsaVerifyMatch(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -6708,17 +6466,17 @@ class UsaVerifyMatch(BaseModel):
         ),
     ]
     count: Annotated[
-        float,
+        int,
         Field(
             description="The number of addresses we matched to the input. We return the closest match by default.\n",
-            ge=0.0,
-            le=10.0,
+            ge=0,
+            le=10,
         ),
     ]
     fit: Annotated[
         float,
         Field(
-            description="A score represented as number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and zip code. Its confidence score will be less than 1 however because it is missing some crucial elements.\n",
+            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and zip code. Its confidence score will be less than 1 however because it is missing some crucial elements.\n",
             ge=0.0,
             le=1.0,
         ),
@@ -6726,7 +6484,7 @@ class UsaVerifyMatch(BaseModel):
     confidence: Annotated[
         float,
         Field(
-            description="A confidence score represented as number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements.\n",
+            description="A confidence score represented as a number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements.\n",
             ge=0.0,
             le=1.0,
         ),

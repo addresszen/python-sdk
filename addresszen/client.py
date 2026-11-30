@@ -93,6 +93,7 @@ INPUTS: dict[str, dict[str, Any]] = {
     },
     "address_verify": {
         "tags": {"type": "string"},
+        "remove_firm": {"type": "string"},
         "context": {"type": "string"},
         "query": {"type": "string"},
         "zip_code": {"type": "string"},
@@ -127,6 +128,7 @@ INPUTS: dict[str, dict[str, Any]] = {
         "licensee": {"type": "string"},
         "filter": {"type": "string"},
         "tags": {"type": "string"},
+        "remove_firm": {"type": "string"},
     },
     "find_place": {
         "query": {"type": "string"},
@@ -139,7 +141,7 @@ INPUTS: dict[str, dict[str, Any]] = {
     "list_licensees": {
         "key": {"type": "string"},
         "user_token": {"type": "string"},
-        "starting_after": {"type": "integer"},
+        "starting_after": {"type": "string"},
         "limit": {"type": "integer", "minimum": 1, "maximum": 100},
         "query": {"type": "string"},
     },
@@ -377,6 +379,7 @@ class AddressZen(Transport):
         *,
         query: str,
         tags: str | None = None,
+        remove_firm: Literal["true"] | str | None = None,
         context: str | None = None,
         zip_code: str | None = None,
         city: str | None = None,
@@ -386,6 +389,7 @@ class AddressZen(Transport):
 
         POST /verify/addresses. Returns the result payload.
         tags: Optional. A comma separated list of tags to query over.
+        remove_firm: Optional. Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
         context: Optional. Identify the country of the address to verify. Defaults to United States (USA)
         query: Required. Address input to verify.
         zip_code: Optional. Specify the ZIP code of an address. The following formats are accepted: `81073-1119`, `810731119`, `81073`.
@@ -395,7 +399,14 @@ class AddressZen(Transport):
         Raises APIError, TransportError or ProtocolError on failure.
         """
         check_inputs(
-            INPUTS["address_verify"], query=query, tags=tags, context=context, zip_code=zip_code, city=city, state=state
+            INPUTS["address_verify"],
+            query=query,
+            tags=tags,
+            remove_firm=remove_firm,
+            context=context,
+            zip_code=zip_code,
+            city=city,
+            state=state,
         )
         return cast(
             types.AddressVerifyResult,
@@ -405,7 +416,7 @@ class AddressZen(Transport):
                     "POST",
                     "/verify/addresses",
                     token=self._api_key,
-                    query={"tags": tags, "context": context},
+                    query={"tags": tags, "remove_firm": remove_firm, "context": context},
                     body=fields({"query": query, "zip_code": zip_code, "city": city, "state": state}),
                 ),
                 "address_verify",
@@ -526,16 +537,34 @@ class AddressZen(Transport):
 
     @overload
     def retrieve_address(
-        self, address: str, *, licensee: str | None = None, filter: None = None, tags: str | None = None
+        self,
+        address: str,
+        *,
+        licensee: str | None = None,
+        filter: None = None,
+        tags: str | None = None,
+        remove_firm: Literal["true"] | str | None = None,
     ) -> types.RetrieveAddressResult: ...
 
     @overload
     def retrieve_address(
-        self, address: str, *, licensee: str | None = None, filter: str, tags: str | None = None
+        self,
+        address: str,
+        *,
+        licensee: str | None = None,
+        filter: str,
+        tags: str | None = None,
+        remove_firm: Literal["true"] | str | None = None,
     ) -> dict[str, Any]: ...
 
     def retrieve_address(
-        self, address: str, *, licensee: str | None = None, filter: str | None = None, tags: str | None = None
+        self,
+        address: str,
+        *,
+        licensee: str | None = None,
+        filter: str | None = None,
+        tags: str | None = None,
+        remove_firm: Literal["true"] | str | None = None,
     ) -> types.RetrieveAddressResult | dict[str, Any]:
         """Retrieve Address.
 
@@ -544,10 +573,18 @@ class AddressZen(Transport):
         licensee: Optional. Uniquely identifies a licensee.
         filter: Optional. Comma separated whitelist of address elements to return.
         tags: Optional. A comma separated list of tags to query over.
+        remove_firm: Optional. Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
-        check_inputs(INPUTS["retrieve_address"], address=address, licensee=licensee, filter=filter, tags=tags)
+        check_inputs(
+            INPUTS["retrieve_address"],
+            address=address,
+            licensee=licensee,
+            filter=filter,
+            tags=tags,
+            remove_firm=remove_firm,
+        )
         return cast(
             types.RetrieveAddressResult | dict[str, Any],
             validate(
@@ -556,7 +593,7 @@ class AddressZen(Transport):
                     "GET",
                     f"/autocomplete/addresses/{segment(address)}/usa",
                     token=self._api_key,
-                    query={"licensee": licensee, "filter": filter, "tags": tags},
+                    query={"licensee": licensee, "filter": filter, "tags": tags, "remove_firm": remove_firm},
                 ),
                 "retrieve_address",
             ),
@@ -634,7 +671,7 @@ class AddressZen(Transport):
         key: str,
         *,
         user_token: str,
-        starting_after: int | None = None,
+        starting_after: str | None = None,
         limit: int | None = None,
         query: str | None = None,
     ) -> types.ListLicenseesResult:
@@ -643,7 +680,7 @@ class AddressZen(Transport):
         GET /keys/{key}/licensees. Returns the result payload.
         key: Required. The API Key. Begins `ak_`.
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
-        starting_after: Optional. ID of the licensee after which to list results
+        starting_after: Optional. ID of the licensee after which to list results. Pass the `id` of the last licensee on the previous page.
         limit: Optional. Specifies the maximum number of records to retrieve. default=10; minimum=1; maximum=100
         query: Optional. Filter results by licensee name. Can be shortened to `q=`
 

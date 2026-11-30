@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-11-30)
+
+### Features
+
+* Add remove_firm and take the licensee list starting_after as a string
+
 ## 0.2.2 (2026-11-20)
 
 ### Documentation
