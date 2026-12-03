@@ -299,7 +299,7 @@ class UsaCassVerifiedAddress(BaseModel):
     footnotes: Annotated[
         str, Field(description="Letter codes returned by ZIP+4 encoding. Empty string if not present\n")
     ]
-    geo_coded: Annotated[bool, Field(description="Indicates whether the address was geo-coded\n")]
+    geo_coded: Annotated[bool, Field(description="Indicates whether the address was geocoded\n")]
     lacs_indicator: Annotated[
         str,
         Field(
@@ -5337,17 +5337,15 @@ class Licensee(BaseModel):
     createdAt: Annotated[
         str, Field(description="Timestamp for when the licensee was created", examples=["2016-01-21T17:14:49.971Z"])
     ]
-    name: Annotated[
-        str, Field(description="Licensee individual or organisation name", examples=["Qwerty Widgets Limited"])
-    ]
+    name: Annotated[str, Field(description="Licensee individual or organisation name", examples=["Acme Inc"])]
     address: Annotated[
         str,
         Field(
             description="Licensee's first, second and third line address as well as post town concatenated by commas",
-            examples=["12 High Street, Manchester"],
+            examples=["1010 Cauthen Ln, Alamogordo, NM"],
         ),
     ]
-    postcode: Annotated[str, Field(description="Licensee's postcode", examples=["BR8 7RE"])]
+    postcode: Annotated[str, Field(description="Licensee's postcode", examples=["88310"])]
     whitelist: Annotated[
         list[str],
         Field(
@@ -6476,7 +6474,7 @@ class UsaVerifyMatch(BaseModel):
     fit: Annotated[
         float,
         Field(
-            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and zip code. Its confidence score will be less than 1 however because it is missing some crucial elements.\n",
+            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and ZIP code. Its confidence score will be less than 1 however because it is missing some crucial elements.\n",
             ge=0.0,
             le=1.0,
         ),

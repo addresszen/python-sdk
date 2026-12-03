@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (2026-12-03)
+
+### Features
+
+* Accept True and False for on/off flags such as remove_firm
+
+### Bug Fixes
+
+* Python SDK findings from the 2026-12-02 SDK audit
+
 ## 0.3.0 (2026-11-30)
 
 ### Features

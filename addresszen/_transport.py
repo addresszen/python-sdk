@@ -34,6 +34,15 @@ def fields(values: Mapping[str, object]) -> dict[str, object]:
     return {key: value for key, value in values.items() if value is not None}
 
 
+def flag(value: bool | str | None, *, sends_false: bool) -> str | None:
+    """Send an on/off flag as the string the API reads. False is omitted where the API reads only "true"."""
+    if not isinstance(value, bool):
+        return value
+    if value:
+        return "true"
+    return "false" if sends_false else None
+
+
 TYPES: dict[str, tuple[type, ...]] = {
     "string": (str,),
     "integer": (int,),

@@ -1,3 +1,5 @@
+<img src="https://docs.addresszen.com/img/sdks/python.svg" alt="" width="72">
+
 # AddressZen Python SDK
 
 Client for every current API operation: address search and lookup, place search, email and phone validation, and key, licensee and configuration management. Requires Python 3.12 or later; tested on 3.12, 3.13 and 3.14.

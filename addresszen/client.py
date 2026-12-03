@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Literal, cast, overload
 
 from . import requests, types
-from ._transport import Transport, check_inputs, fields, segment, validate
+from ._transport import Transport, check_inputs, fields, flag, segment, validate
 
 # Spec constraints per method, checked before any request.
 INPUTS: dict[str, dict[str, Any]] = {
@@ -379,7 +379,7 @@ class AddressZen(Transport):
         *,
         query: str,
         tags: str | None = None,
-        remove_firm: Literal["true"] | str | None = None,
+        remove_firm: bool | Literal["true"] | str | None = None,
         context: str | None = None,
         zip_code: str | None = None,
         city: str | None = None,
@@ -398,6 +398,7 @@ class AddressZen(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        remove_firm = flag(remove_firm, sends_false=False)
         check_inputs(
             INPUTS["address_verify"],
             query=query,
@@ -431,7 +432,7 @@ class AddressZen(Transport):
         context: str | None = None,
         limit: int | None = None,
         bias_lonlat: str | None = None,
-        bias_ip: Literal["true"] | str | None = None,
+        bias_ip: bool | Literal["true"] | str | None = None,
         box: str | None = None,
         postal_code: str | None = None,
         postal_code_2: str | None = None,
@@ -445,8 +446,8 @@ class AddressZen(Transport):
         bias_city: str | None = None,
         bias_state: str | None = None,
         bias_state_code: str | None = None,
-        is_pobox: Literal["true", "false"] | str | None = None,
-        is_business: Literal["true", "false"] | str | None = None,
+        is_pobox: bool | Literal["true", "false"] | str | None = None,
+        is_business: bool | Literal["true", "false"] | str | None = None,
     ) -> types.FindAddressResult:
         """Find Address.
 
@@ -467,7 +468,7 @@ class AddressZen(Transport):
         bias_postal_code: Optional. Boost addresses with a matching full postal code (nine digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
         bias_postal_code_2: Optional. Boost addresses whose postal code starts with the given segment (three digit ZIP prefix for US addresses).
         bias_postal_code_3: Optional. Boost addresses with a matching short postal code (five digit ZIP for US addresses).
-        bias_city: Optional. Boost addresses in the named city, town or locality. Case, spaces and accents are ignored. For UK addresses use `bias_posttown`.
+        bias_city: Optional. Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
         bias_state: Optional. Boost addresses in the named state, province or region.
         bias_state_code: Optional. Boost addresses with a matching state or region code, e.g. `CA`.
         is_pobox: Optional. `true` restricts results to PO Box addresses; `false` excludes them. For US addresses this is derived from the USPS record type (`P`). enum=['true', 'false']
@@ -475,6 +476,9 @@ class AddressZen(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        bias_ip = flag(bias_ip, sends_false=False)
+        is_pobox = flag(is_pobox, sends_false=True)
+        is_business = flag(is_business, sends_false=True)
         check_inputs(
             INPUTS["find_address"],
             query=query,
@@ -543,7 +547,7 @@ class AddressZen(Transport):
         licensee: str | None = None,
         filter: None = None,
         tags: str | None = None,
-        remove_firm: Literal["true"] | str | None = None,
+        remove_firm: bool | Literal["true"] | str | None = None,
     ) -> types.RetrieveAddressResult: ...
 
     @overload
@@ -554,7 +558,7 @@ class AddressZen(Transport):
         licensee: str | None = None,
         filter: str,
         tags: str | None = None,
-        remove_firm: Literal["true"] | str | None = None,
+        remove_firm: bool | Literal["true"] | str | None = None,
     ) -> dict[str, Any]: ...
 
     def retrieve_address(
@@ -564,7 +568,7 @@ class AddressZen(Transport):
         licensee: str | None = None,
         filter: str | None = None,
         tags: str | None = None,
-        remove_firm: Literal["true"] | str | None = None,
+        remove_firm: bool | Literal["true"] | str | None = None,
     ) -> types.RetrieveAddressResult | dict[str, Any]:
         """Retrieve Address.
 
@@ -577,6 +581,7 @@ class AddressZen(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        remove_firm = flag(remove_firm, sends_false=False)
         check_inputs(
             INPUTS["retrieve_address"],
             address=address,
@@ -606,7 +611,7 @@ class AddressZen(Transport):
         country_iso: str | None = None,
         bias_country_iso: str | None = None,
         bias_lonlat: str | None = None,
-        bias_ip: Literal["true"] | str | None = None,
+        bias_ip: bool | Literal["true"] | str | None = None,
     ) -> types.FindPlaceResult:
         """Find Place.
 
@@ -619,6 +624,7 @@ class AddressZen(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        bias_ip = flag(bias_ip, sends_false=False)
         check_inputs(
             INPUTS["find_place"],
             query=query,
@@ -1005,7 +1011,7 @@ class AddressZen(Transport):
         )
 
     def phone_number_validation(
-        self, *, query: str, current_carrier: Literal["true"] | str | None = None, tags: str | None = None
+        self, *, query: str, current_carrier: bool | Literal["true"] | str | None = None, tags: str | None = None
     ) -> types.PhoneNumberValidationResult:
         """Phone Number Validation.
 
@@ -1016,6 +1022,7 @@ class AddressZen(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        current_carrier = flag(current_carrier, sends_false=False)
         check_inputs(INPUTS["phone_number_validation"], query=query, current_carrier=current_carrier, tags=tags)
         return cast(
             types.PhoneNumberValidationResult,
