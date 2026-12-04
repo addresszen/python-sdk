@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-12-04)
+
+### Bug Fixes
+
+* Export the SDK audit spec fixes
+
 ## 0.4.0 (2026-12-03)
 
 ### Features

@@ -392,7 +392,7 @@ class AddressZen(Transport):
         remove_firm: Optional. Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
         context: Optional. Identify the country of the address to verify. Defaults to United States (USA)
         query: Required. Address input to verify.
-        zip_code: Optional. Specify the ZIP code of an address. The following formats are accepted: `81073-1119`, `810731119`, `81073`.
+        zip_code: Optional. Specify the ZIP code of an address. The following formats are accepted: `88310-5631`, `883105631`, `88310`.
         city: Optional. City of an address.
         state: Optional. State of an address. For the US, use the 2-letter state abbreviation.
 
@@ -459,10 +459,10 @@ class AddressZen(Transport):
         bias_lonlat: Optional. Bias search to a geospatial circle determined by an origin and radius in meters. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in meters]. Only one geospatial bias may be provided.
         bias_ip: Optional. Biases search based on approximate geolocation of IP address. enum=['true']
         box: Optional. Restrict search to a geospatial box determined by the 'top-left' and 'bottom-right' geolocations.
-        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP. For UK addresses use `postcode`.
+        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP.
         postal_code_2: Optional. Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three digit ZIP prefix (sectional center), e.g. `941` for San Francisco.
         postal_code_3: Optional. Restrict results to addresses with a matching short postal code. For US addresses this is the five digit ZIP code.
-        city: Optional. Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses. For UK addresses use `post_town`.
+        city: Optional. Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses.
         state: Optional. Restrict results to addresses in the named state, province or region, e.g. `California`. Case and spaces are ignored.
         state_code: Optional. Restrict results to addresses with a matching state or region code, e.g. the two letter USPS state abbreviation `CA`. Case is ignored.
         bias_postal_code: Optional. Boost addresses with a matching full postal code (nine digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
@@ -616,9 +616,9 @@ class AddressZen(Transport):
         """Find Place.
 
         GET /places. Returns the result payload.
-        query: Required. Specifies the place to query. Can be shortened to `q=`
+        query: Required. Specifies the place to query. `q` is accepted as an alias.
         country_iso: Optional. Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-        bias_country_iso: Optional. **Bias by Country** Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard. Bias by multiple countries with a comma separated list. E.g. `GBR,IRL`
+        bias_country_iso: Optional. **Bias by country ISO code** Boost addresses in the given country, as a 3 letter ISO 3166-1 code. Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
         bias_lonlat: Optional. Bias search to a geospatial circle determined by an origin and radius in meters. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in meters]. Only one geospatial bias may be provided.
         bias_ip: Optional. Biases search based on approximate geolocation of IP address. enum=['true']
 
@@ -688,7 +688,7 @@ class AddressZen(Transport):
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
         starting_after: Optional. ID of the licensee after which to list results. Pass the `id` of the last licensee on the previous page.
         limit: Optional. Specifies the maximum number of records to retrieve. default=10; minimum=1; maximum=100
-        query: Optional. Filter results by licensee name. Can be shortened to `q=`
+        query: Optional. Filter results by licensee name. `q` is accepted as an alias.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
@@ -1016,7 +1016,7 @@ class AddressZen(Transport):
         """Phone Number Validation.
 
         GET /phone_numbers. Returns the result payload.
-        query: Required. Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, UK phone numbers should be prefixed with `+44`, `44` or `0044`.
+        query: Required. Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, US phone numbers should be prefixed with `+1`, `1` or `001`.
         current_carrier: Optional. When set to `true`, the API retrieves and populates the current network of the phone number. enum=['true']
         tags: Optional. A comma separated list of tags to query over.
 

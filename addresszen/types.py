@@ -5457,7 +5457,21 @@ class Carrier(BaseModel):
         ),
     ]
     network_type: Annotated[
-        str | None, Field(description="Type of network that number is associated with.", title="Network Type")
+        Literal[
+            "mobile",
+            "landline",
+            "landline_premium",
+            "landline_tollfree",
+            "virtual",
+            "unknown",
+            "pager",
+            "mobile_or_landline",
+            "shared_cost",
+            "uan",
+            "voicemail",
+        ]
+        | None,
+        Field(description="Type of network that number is associated with.", title="Network Type"),
     ]
 
 
@@ -6088,10 +6102,10 @@ class PhoneNumber(BaseModel):
     )
     valid: Literal[True]
     national_format: Annotated[
-        str, Field(description="Phone number formatted to local standard", examples=["020 7112 8019"])
+        str, Field(description="Phone number formatted to local standard", examples=["07700 900000"])
     ]
     international_format: Annotated[
-        str, Field(description="Phone number formatted to international standard", examples=["442071128019"])
+        str, Field(description="Phone number formatted to international standard", examples=["+44 7700 900000"])
     ]
     iso_country: Annotated[str, Field(description="Country code in 3 letter ISO format", examples=["GBR"])]
     iso_country_2: Annotated[str, Field(description="Country code in 2 letter ISO format", examples=["GB"])]
@@ -6474,7 +6488,7 @@ class UsaVerifyMatch(BaseModel):
     fit: Annotated[
         float,
         Field(
-            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and ZIP code. Its confidence score will be less than 1 however because it is missing some crucial elements.\n",
+            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. Fit and `confidence` are usually equal. Base decisions on `confidence`.\n",
             ge=0.0,
             le=1.0,
         ),
@@ -6496,11 +6510,11 @@ class UsaVerifyMatch(BaseModel):
             ],
         ),
     ]
-    address_line_one: Annotated[str, Field(description="Primary delivery address\n", examples=["123 Main St"])]
+    address_line_one: Annotated[str, Field(description="Primary delivery address\n", examples=["1010 Cauthen Ln"])]
     address_line_two: Annotated[str, Field(description="Secondary address information\n", examples=[""])]
-    city: Annotated[str, Field(description="City name\n", examples=["Springfield"])]
-    state: Annotated[str, Field(description="State name\n", examples=["CO"])]
-    zip_code: Annotated[str, Field(description="ZIP code\n", examples=["81073-1119"])]
+    city: Annotated[str, Field(description="City name\n", examples=["Alamogordo"])]
+    state: Annotated[str, Field(description="State name\n", examples=["NM"])]
+    zip_code: Annotated[str, Field(description="ZIP code\n", examples=["88310-5631"])]
     country_iso_2: Annotated[str, Field(description="2-letter ISO country code\n", examples=["US"])]
 
 
