@@ -148,8 +148,20 @@ def lenient(schema: Any, value: object) -> Any:
             key = field.alias or name
             if key in data:
                 data[key] = lenient(field.rebuild_annotation(), data[key])
-        return schema.model_construct(**data)
+        model = schema.model_construct(**data)
+        # Absent required fields must still be readable. They stay out of model_fields_set.
+        for name, field in schema.model_fields.items():
+            if name not in model.__dict__:
+                object.__setattr__(model, name, empty(field.annotation))
+        return model
     return value
+
+
+def empty(annotation: Any) -> list[Any] | None:
+    """What an absent field reads as: [] for a list, however it is aliased, else None."""
+    while isinstance(annotation, TypeAliasType) or get_origin(annotation) is Annotated:
+        annotation = annotation.__value__ if isinstance(annotation, TypeAliasType) else get_args(annotation)[0]
+    return [] if get_origin(annotation) is list else None
 
 
 def validate(schema: Any, value: object, operation: str) -> Any:
