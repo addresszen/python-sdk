@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.3 (2026-12-11)
+
+### Bug Fixes
+
+* Read an absent aliased list as an empty list
+* Read missing response fields as None or empty list
+* Address the review of atlas#1224
+* Close the standard 2 gaps in Python and TypeScript
+
 ## 0.4.2 (2026-12-08)
 
 ### Bug Fixes
