@@ -1,13 +1,17 @@
 # Changelog
 
+## 0.5.0 (2026-12-14)
+
+### Features
+
+* Export C# code samples, SERP records and LicenseeUpdate
+* Add the SERP Canada record and the serp key dataset flag
+
 ## 0.4.3 (2026-12-11)
 
-### Bug Fixes
+### Miscellaneous
 
-* Read an absent aliased list as an empty list
-* Read missing response fields as None or empty list
-* Address the review of atlas#1224
-* Close the standard 2 gaps in Python and TypeScript
+* Example updates only; no change to the library
 
 ## 0.4.2 (2026-12-08)
 

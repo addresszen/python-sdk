@@ -51,10 +51,11 @@ class AvailableContext(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    iso_3: Annotated[str, Field(description="3 letter ISO code", examples=["USA"])]
-    iso_2: Annotated[str, Field(description="2 letter ISO code", examples=["US"])]
+    iso_3: Annotated[str, Field(description="3-letter ISO code", examples=["USA"])]
+    iso_2: Annotated[str, Field(description="2-letter ISO code", examples=["US"])]
     description: Annotated[
-        str, Field(description="Country descriptor to show in Address Finder\n", examples=["United States"])
+        str,
+        Field(description="Country descriptor to show in an address autocomplete widget\n", examples=["United States"]),
     ]
     emoji: Annotated[str, Field(description="Emoji text icon", examples=["🇺🇸"])]
     rgeo: Annotated[bool, Field(description="Indicates availability of reverse geolocation search\n", examples=[True])]
@@ -195,6 +196,7 @@ class ApiKeyDatasets(BaseModel):
     swt: Annotated[bool, Field(description="Switzerland and Liechtenstein: Swisstopo Address File", examples=[True])]
     gbrcleanse: Annotated[bool, Field(description="UK GBR Cleanse", examples=[True])]
     uspscleanse: Annotated[bool, Field(description="US CASS Cleanse", examples=[True])]
+    serp: Annotated[bool, Field(description="Canada: address validation against Canada Post data", examples=[True])]
 
 
 class ApiKeyAutomatedTopup(BaseModel):
@@ -394,12 +396,12 @@ type Dataset = Annotated[str, Field(description="Indicates the provenance of an 
 
 
 type CountryISO = Annotated[
-    str, Field(description="  3 letter country code (ISO 3166-1)\n", title="ISO Country Code (3)")
+    str, Field(description="  3-letter country code (ISO 3166-1)\n", title="ISO Country Code (3)")
 ]
 
 
 type CountryISO2 = Annotated[
-    str, Field(description=" 2 letter country code (ISO 3166-1)\n", title="ISO Country Code (2)")
+    str, Field(description=" 2-letter country code (ISO 3166-1)\n", title="ISO Country Code (2)")
 ]
 
 
@@ -407,7 +409,7 @@ type Country = Annotated[str, Field(description="  Full country names (ISO 3166)
 
 
 type Language = Annotated[
-    str, Field(description="Language represented by 2 letter ISO Code (639-1)\n", title="Language")
+    str, Field(description="Language represented by 2-letter ISO Code (639-1)\n", title="Language")
 ]
 
 
@@ -730,7 +732,7 @@ class AbAddress(BaseModel):
     )
     id: ID
     country_iso: Annotated[
-        str, Field(description="  3 letter country code (ISO 3166-1)\n", title="ISO Country Code (3)")
+        str, Field(description="  3-letter country code (ISO 3166-1)\n", title="ISO Country Code (3)")
     ]
     dataset: Annotated[str, Field(description="Indicates the provenance of an address", title="Dataset")]
     language: Language
@@ -850,7 +852,7 @@ class AbAddress(BaseModel):
     locality: Annotated[
         str,
         Field(
-            description="A locality defines an area or geographical identifier within a town, village or hamlet. Locality represents the lower level geographical area. The locality field should be used in conjunction with the town name and street description fields to uniquely identify geographic area where there may be more than one within an administrative area.",
+            description="A locality defines an area or geographical identifier within a town, village or hamlet. Locality represents the lower level geographical area. The locality field should be used in conjunction with the town name and street description fields to uniquely identify a geographic area where there may be more than one within an administrative area.",
             max_length=35,
             title="Locality",
         ),
@@ -965,7 +967,7 @@ class AbAddress(BaseModel):
     county: Annotated[
         str,
         Field(
-            description="Since postal, administrative or traditional counties may not apply to some addresses, the county field is designed to return whatever county data is available. Normally, the postal county is returned. If this is not present, the county field will fall back to the administrative county. If the administrative county is also not present, the county field will fall back to the traditional county. May be empty in cases where no administrative, postal or traditional county present.",
+            description="Since postal, administrative or traditional counties may not apply to some addresses, the county field is designed to return whatever county data is available. Normally, the postal county is returned. If this is not present, the county field will fall back to the administrative county. If the administrative county is also not present, the county field will fall back to the traditional county. May be empty in cases where no administrative, postal or traditional county is present.",
             title="County",
         ),
     ]
@@ -1760,23 +1762,23 @@ class UspsAddress(BaseModel):
     dataset: Annotated[str, Field(description="Identifies the address as sourced from USPS", title="USA Dataset")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n", title="Country")]
     country_iso: Annotated[
-        str, Field(description="  3 letter country code (ISO 3166-1)\n", title="ISO Country Code (3)")
+        str, Field(description="  3-letter country code (ISO 3166-1)\n", title="ISO Country Code (3)")
     ]
     country_iso_2: Annotated[
-        str, Field(description=" 2 letter country code (ISO 3166-1)\n", title="ISO Country Code (2)")
+        str, Field(description=" 2-letter country code (ISO 3166-1)\n", title="ISO Country Code (2)")
     ]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n", title="Language")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n", title="Language")]
     primary_number: Annotated[
         str,
         Field(
-            description="A house, rural route, contract box, or Post Office Box number. The numeric or alphanumeric component of an address preceding the street name. Often referred to as house number.",
+            description="A house, rural route, contract box or Post Office Box number. The numeric or alphanumeric component of an address preceding the street name. Often referred to as house number.",
             title="Primary Number",
         ),
     ]
     secondary_number: Annotated[
-        str, Field(description="Number of the sub unit, apartment, suite etc", title="Secondary Number")
+        str, Field(description="Number of the subunit, apartment, suite etc", title="Secondary Number")
     ]
-    plus_4_code: Annotated[str, Field(description="4 digit ZIP add-on code.", title="Plus 4 Code")]
+    plus_4_code: Annotated[str, Field(description="4-digit ZIP add-on code.", title="Plus 4 Code")]
     line_1: Annotated[
         str,
         Field(
@@ -1792,8 +1794,7 @@ class UspsAddress(BaseModel):
         ),
     ]
     last_line: Annotated[
-        str,
-        Field(description="Last line of the address comprising of city, state, zip code and zip+4", title="Last Line"),
+        str, Field(description="Last line of the address comprising city, state, ZIP Code and ZIP+4", title="Last Line")
     ]
     zip_code: Annotated[
         str,
@@ -1814,7 +1815,7 @@ class UspsAddress(BaseModel):
     update_key_number: Annotated[
         str,
         Field(
-            description="Field that contains a number that uniquely identifies a record; used to identify the base record to which an add or delete transaction is being directed. The Update Key Number field is used only when applying transactions to the base file; it is not used in address matching and remains fixed for the life of the record. The field is alphanumeric and consists of the database segment code (V1, V2, W1, W2, X1, X2, Y1, Y2, Z1, or Z2) and eight characters containing an alphanumeric value ranging from 00000001 to AAAAAAAA.",
+            description="Field that contains a number that uniquely identifies a record; used to identify the base record to which an add or delete transaction is being directed. The Update Key Number field is used only when applying transactions to the base file; it is not used in address matching and remains fixed for the life of the record. The field is alphanumeric and consists of the database segment code (V1, V2, W1, W2, X1, X2, Y1, Y2, Z1 or Z2) and eight characters containing an alphanumeric value ranging from 00000001 to AAAAAAAA.",
             max_length=10,
             title="Update Key Number",
         ),
@@ -1822,7 +1823,7 @@ class UspsAddress(BaseModel):
     record_type_code: Annotated[
         str,
         Field(
-            description="An alphabetic value that identifies the type of data in the record. - G = General delivery (5-Digit ZIP, ZIP + 4, and Carrier Route products) - H = High-rise (ZIP + 4 only) - F = Firm (ZIP + 4 only) - S = Street (5-Digit ZIP, ZIP + 4, and Carrier Route products) - P = PO Box (5-Digit ZIP, ZIP + 4, and Carrier Route products) - R = Rural route/contract (5-Digit ZIP, ZIP + 4, and Carrier Route products) - M = Multi-carrier (Carrier Route product only)",
+            description="An alphabetic value that identifies the type of data in the record. - G = General delivery (5-Digit ZIP, ZIP + 4 and Carrier Route products) - H = High-rise (ZIP + 4 only) - F = Firm (ZIP + 4 only) - S = Street (5-Digit ZIP, ZIP + 4 and Carrier Route products) - P = PO Box (5-Digit ZIP, ZIP + 4 and Carrier Route products) - R = Rural route/contract (5-Digit ZIP, ZIP + 4 and Carrier Route products) - M = Multi-carrier (Carrier Route product only)",
             max_length=1,
             title="Record Type Code",
         ),
@@ -1830,7 +1831,7 @@ class UspsAddress(BaseModel):
     carrier_route_id: Annotated[
         str,
         Field(
-            description='A 4 character ID identifying the postal route for the address.\nThe first character indicates the route type. Specifically:\n- "B" indicates PO Box\n- "H" indicates highway\n- "C" indicates city\n- "G" indicates general\n- "R" indicates rural',
+            description='A 4-character ID identifying the postal route for the address.\nThe first character indicates the route type. Specifically:\n- "B" indicates PO Box\n- "H" indicates highway\n- "C" indicates city\n- "G" indicates general\n- "R" indicates rural',
             max_length=4,
             title="Carrier Route ID",
         ),
@@ -1846,7 +1847,7 @@ class UspsAddress(BaseModel):
     street_name: Annotated[
         str,
         Field(
-            description="The official name of a street as assigned by a local governing authority. The Street Name field contains only the street name and does not include directionals (EAST, WEST, etc.) or suffixes (ST, DR, BLVD, etc.). This element may also contain literals, such as PO BOX, GENERAL DELIVERY, USS, PSC, or UNIT.",
+            description="The official name of a street as assigned by a local governing authority. The Street Name field contains only the street name and does not include directionals (EAST, WEST, etc.) or suffixes (ST, DR, BLVD, etc.). This element may also contain literals, such as PO BOX, GENERAL DELIVERY, USS, PSC or UNIT.",
             max_length=28,
             title="Street Name",
         ),
@@ -1870,7 +1871,7 @@ class UspsAddress(BaseModel):
     building_or_firm_name: Annotated[
         str,
         Field(
-            description="The name of a company, building, apartment complex, shopping center, or other distinguishing secondary address information.\nThis field is normally used with firm and highrise records but may also contain literals such as “Postmaster” or “United States Postal Service.”",
+            description="The name of a company, building, apartment complex, shopping center or other distinguishing secondary address information.\nThis field is normally used with firm and highrise records but may also contain literals such as “Postmaster” or “United States Postal Service.”",
             max_length=40,
             title="Building or Firm Name",
         ),
@@ -1878,7 +1879,7 @@ class UspsAddress(BaseModel):
     address_secondary_abbreviation: Annotated[
         str,
         Field(
-            description="A descriptive code used to identify the type of address secondary range information in the Address Secondary Range field. \nThis code may be useful in address matching, e.g., the secondary address numbers may indicate apartment, suite, or trailer numbers.",
+            description="A descriptive code used to identify the type of address secondary range information in the Address Secondary Range field. \nThis code may be useful in address matching, e.g., the secondary address numbers may indicate apartment, suite or trailer numbers.",
             max_length=4,
             title="Address Secondary Abbreviation",
         ),
@@ -1886,7 +1887,7 @@ class UspsAddress(BaseModel):
     base_alternate_code: Annotated[
         str,
         Field(
-            description='Code that specifies whether a record is a base (preferred) or alternate record. \nBase records (represented as "B") can represent a range of addresses or an individual address, such as a firm record, while alternate records (represented as "A") are individual delivery points. Base records are generally preferred over alternate records.\nGovernment deliveries will only be listed on alternate records with the appropriate government building indicator (federal, state, or city) set.',
+            description='Code that specifies whether a record is a base (preferred) or alternate record. \nBase records (represented as "B") can represent a range of addresses or an individual address, such as a firm record, while alternate records (represented as "A") are individual delivery points. Base records are generally preferred over alternate records.\nGovernment deliveries will only be listed on alternate records with the appropriate government building indicator (federal, state or city) set.',
             max_length=1,
             title="Base Alternate Code",
         ),
@@ -1910,14 +1911,14 @@ class UspsAddress(BaseModel):
     state_abbreviation: Annotated[
         str,
         Field(
-            description="A 2-character abbreviation for the name of a state, U.S. territory, or armed forces ZIP Code designation. If APO/FPO/DPO, then the state abbreviation will be “AA,” “AE,” or “AP.”",
+            description="A 2-character abbreviation for the name of a state, U.S. territory or armed forces ZIP Code designation. If APO/FPO/DPO, then the state abbreviation will be “AA,” “AE” or “AP.”",
             max_length=2,
             title="State Abbreviation",
         ),
     ]
     state: Annotated[
         str,
-        Field(description="Full name of a state, U.S. territory, or armed forces ZIP Code designation.", title="State"),
+        Field(description="Full name of a state, U.S. territory or armed forces ZIP Code designation.", title="State"),
     ]
     municipality_city_state_key: Annotated[
         str,
@@ -1938,7 +1939,7 @@ class UspsAddress(BaseModel):
     preferred_last_line_city_state_key: Annotated[
         str,
         Field(
-            description="In the Carrier Route, Five-Digit ZIP Code, Delivery Statistics, and ZIP + 4 products, an index to the City State product record that provides the preferred last-line name for this address range. In the City State product, the preferred last line city/state key contains the key value of a City State product record that has the default preferred or alternate preferred last-line key for a given ZIP Code.",
+            description="In the Carrier Route, Five-Digit ZIP Code, Delivery Statistics and ZIP + 4 products, an index to the City State product record that provides the preferred last-line name for this address range. In the City State product, the preferred last line city/state key contains the key value of a City State product record that has the default preferred or alternate preferred last-line key for a given ZIP Code.",
             max_length=6,
             title="Preferred Last Line City State Key",
         ),
@@ -1974,7 +1975,7 @@ class UspsAddress(BaseModel):
     city_state_name_facility_code: Annotated[
         str,
         Field(
-            description="The type of locale identified in the city/state name. The facility may be a USPS facility, such as a post office, station, or branch, or it may be a non-postal place name. City/state name facility codes include the following:\n- B = Branch\n- C = Community post office (CPO)\n- N = Non-postal community name, former USPS facility, or place name\n- P = Post Office\n- S = Station\n- U = Urbanization",
+            description="The type of locale identified in the city/state name. The facility may be a USPS facility, such as a post office, station or branch, or it may be a non-postal place name. City/state name facility codes include the following:\n- B = Branch\n- C = Community post office (CPO)\n- N = Non-postal community name, former USPS facility or place name\n- P = Post Office\n- S = Station\n- U = Urbanization",
             max_length=1,
             title="City State Name Facility Code",
         ),
@@ -1982,7 +1983,7 @@ class UspsAddress(BaseModel):
     zip_classification_code: Annotated[
         str,
         Field(
-            description="A field that describes the type of ZIP area that a 5-digit ZIP Code serves, e.g., a single educational institution, post office boxes only, or a single address that has unusually high mail volume or many different addresses. - M = Military ZIP Code - P = ZIP Code having only Post Office Boxes - U = Unique ZIP Code (ZIP assigned to a single organization) - Blank = Standard ZIP with many addresses assigned to it",
+            description="A field that describes the type of ZIP area that a 5-digit ZIP Code serves, e.g., a single educational institution, post office boxes only or a single address that has unusually high mail volume or many different addresses. - M = Military ZIP Code - P = ZIP Code having only Post Office Boxes - U = Unique ZIP Code (ZIP assigned to a single organization) - Blank = Standard ZIP with many addresses assigned to it",
             max_length=1,
             title="ZIP Classification Code",
         ),
@@ -2004,23 +2005,23 @@ class UspsAddress(BaseModel):
         ),
     ]
     finance_number: Annotated[
-        str | float,
+        str | int,
         Field(
-            description="A code assigned to Postal Service facilities (primarily Post Offices) to collect cost and statistical data and compile revenue and expense data.",
+            description="A code assigned to Postal Service facilities (primarily Post Offices) to collect cost and statistical data and compile revenue and expense data. Returned as an integer, so leading zeros are dropped: pad to 6 digits to recover the code. An empty string if not available.",
             title="Finance Number",
         ),
     ]
     congressional_district_number: Annotated[
-        str | float,
+        str | int,
         Field(
-            description='A standard value identifying a geographic area within the United States served by a member of the U.S. House of Representatives. If Army/Air Force (APO), Fleet Post Office (FPO), or Diplomatic/Defense Post Office (DPO), this field will be blank. If there is only one member of Congress within a state, the code will be "AL" (at large).',
+            description="A standard value identifying a geographic area within the United States served by a member of the U.S. House of Representatives, returned as an integer, e.g. `12`. An empty string for APO/FPO/DPO addresses and for states with a single at-large member.",
             title="Congressional District Number",
         ),
     ]
     county_number: Annotated[
-        str | float,
+        str | int,
         Field(
-            description="The Federal Information Processing Standard (FIPS) code assigned to a given county or parish within a state. In Alaska, it identifies a region within the state. If APO/FPO/DPO, and the record type is “S,” “H,” or “F,” the county number will be blank.",
+            description='The 3-digit Federal Information Processing Standard (FIPS) code of the county or parish within its state. In Alaska it identifies a region within the state. Returned as an integer, so leading zeros are dropped: `61` is FIPS code `061`. Pad to 3 digits to recover the code. An empty string for APO/FPO/DPO addresses whose record type is "S", "H" or "F".',
             title="County Number",
         ),
     ]
@@ -2056,10 +2057,10 @@ class EcafAddress(BaseModel):
     )
     id: ID
     dataset: str
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     line_1: Annotated[str, Field(description="Address Line 1", max_length=200, min_length=0)]
     line_2: Annotated[str, Field(description="Address Line 2", max_length=200, min_length=0)]
     line_3: Annotated[str, Field(description="Address Line 3", max_length=200, min_length=0)]
@@ -2123,7 +2124,7 @@ class EcafAddress(BaseModel):
     secondary_thoroughfare: Annotated[
         str,
         Field(
-            description="It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.\n\nSecondary thoroughfare are generally used to assist locating a primary thoroughfare.",
+            description="It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.\n\nSecondary thoroughfares are generally used to assist locating a primary thoroughfare.",
             max_length=40,
             min_length=0,
         ),
@@ -2147,7 +2148,7 @@ class EcafAddress(BaseModel):
     tertiary_locality: Annotated[
         str,
         Field(
-            description='Also known as the Post Town.\n\nThe name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".\n\nThe post town is a significant element of the Postal Address, however it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."',
+            description='Also known as the Post Town.\n\nThe name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".\n\nThe post town is a significant element of the Postal Address, but it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."',
             max_length=40,
             min_length=0,
         ),
@@ -2163,7 +2164,7 @@ class EcafAddress(BaseModel):
     eircode: Annotated[
         str,
         Field(
-            description="The seven character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. `A65 F4E2`.\n\nThe Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.",
+            description="The seven-character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. `A65 F4E2`.\n\nThe Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.",
             max_length=60,
             min_length=0,
         ),
@@ -2181,7 +2182,7 @@ class EcafAddress(BaseModel):
     ecaf_id: Annotated[
         str,
         Field(
-            description="The unique identifier in the ECAF is the `ecaf_id`. This unique identifier allows each address in the ECAF to be uniquely identified. It can also be used as index once the data has been imported into a relational database. This is a numeric field that can store values from 0 to 2,147,483,647. It is represented as a number up to 10 digits long. All other fields in ECAF are alphanumeric.",
+            description="The unique identifier in the ECAF is the `ecaf_id`. This unique identifier allows each address in the ECAF to be uniquely identified. It can also be used as an index once the data has been imported into a relational database. This is a numeric field that can store values from 0 to 2,147,483,647. It is represented as a number up to 10 digits long. All other fields in ECAF are alphanumeric.",
             max_length=10,
             min_length=0,
         ),
@@ -2213,7 +2214,7 @@ class HereAddress(BaseModel):
         extra="allow",
     )
     id: ID
-    country_iso: Annotated[str, Field(description="Three character country code based on ISO Standard 3166.")]
+    country_iso: Annotated[str, Field(description="Three-character country code based on ISO Standard 3166.")]
     dataset: Annotated[str, Field(description="HERE regional dataset the address was sourced from.")]
     language: Annotated[
         str,
@@ -2286,7 +2287,7 @@ class HereAddress(BaseModel):
     street_name: Annotated[
         str,
         Field(
-            description='The full spelling of the street name, including Prefix, Base Name, Suffix, Street Type, and Direction on Sign.\n\nCan be empty string `""` if not present.',
+            description='The full spelling of the street name, including Prefix, Base Name, Suffix, Street Type and Direction on Sign.\n\nCan be empty string `""` if not present.',
             max_length=100,
             min_length=0,
         ),
@@ -2320,7 +2321,7 @@ class HereAddress(BaseModel):
     builtup_name: Annotated[
         str,
         Field(
-            description='Identifies the lowest administrative level for a country. This level does not cover the entire country, (as opposed to the Order-8 Area level which does cover the entire country). This feature should be used in conjunction with Zone and Order-8 Area for destination selection. The Built-up Area polygon, as published in RDF_CARTO, can also be used for map display.\n\nCan be empty string `""` if not present.'
+            description='Identifies the lowest administrative level for a country. This level does not cover the entire country (as opposed to the Order-8 Area level which does cover the entire country). This feature should be used in conjunction with Zone and Order-8 Area for destination selection. The Built-up Area polygon, as published in RDF_CARTO, can also be used for map display.\n\nCan be empty string `""` if not present.'
         ),
     ]
     poi_name: Annotated[
@@ -2394,8 +2395,8 @@ class GnafAddress(BaseModel):
     id: ID
     dataset: str
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
     line_1: Annotated[
         str,
         Field(
@@ -2408,7 +2409,7 @@ class GnafAddress(BaseModel):
             description='Second address line. The street line where `line_1` carries a building name.\n\nCan be empty string `""` if not present.\n'
         ),
     ]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -2419,7 +2420,7 @@ class GnafAddress(BaseModel):
     longitude: Longitude
     address_detail_pid: Annotated[
         str,
-        Field(description="The Persistent Identifier is unique to the real world feature this record represents.\n"),
+        Field(description="The Persistent Identifier is unique to the real-world feature this record represents.\n"),
     ]
     date_created: Annotated[AwareDatetime, Field(description="ISO 8601 date-time this record was created.\n")]
     date_last_modified: Annotated[
@@ -2531,7 +2532,7 @@ class GnafAddress(BaseModel):
     legal_parcel_id: Annotated[
         str,
         Field(
-            description="Generic parcel id field derived from the Geoscape Australia's Cadastre parcel where available.\n"
+            description="Generic parcel id field derived from Geoscape Australia's Cadastre parcel where available.\n"
         ),
     ]
     confidence: str | int
@@ -2545,7 +2546,7 @@ class GnafAddress(BaseModel):
         str, Field(description="Indicator that identifies if the address is P (Primary) or S (secondary).\n")
     ]
     alias_type_code: Annotated[
-        str, Field(description='Comma separated alias types for this address (e.g. "Synonym"), one per alias record.\n')
+        str, Field(description='Comma-separated alias types for this address (e.g. "Synonym"), one per alias record.\n')
     ]
     geocode_type_code: Annotated[
         str, Field(description="Unique abbreviation for the geocode type of the default geocode.\n")
@@ -2567,41 +2568,41 @@ class GnafAddress(BaseModel):
     geocode_site_name: Annotated[
         str,
         Field(
-            description='Comma separated identifiers relating to each geocoded site (e.g. "Transformer 75658"), one per site geocode record.\n'
+            description='Comma-separated identifiers relating to each geocoded site (e.g. "Transformer 75658"), one per site geocode record.\n'
         ),
     ]
     site_geocode_type_code: Annotated[
         str,
         Field(
-            description='Comma separated abbreviations for each site geocode feature (e.g. "PRCL") (SAWG 7.4.1), one per site geocode record.\n'
+            description='Comma-separated abbreviations for each site geocode feature (e.g. "PRCL") (SAWG 7.4.1), one per site geocode record.\n'
         ),
     ]
     reliability_code: Annotated[
         str,
         Field(
-            description="Comma separated spatial precision of each site geocode, expressed as a number in the range 1 (unique identification of feature) to 6 (feature associated to region i.e. postcode).\n"
+            description="Comma-separated spatial precision of each site geocode, expressed as a number in the range 1 (unique identification of feature) to 6 (feature associated to region i.e. postcode).\n"
         ),
     ]
     site_boundary_extent: Annotated[
         str,
         Field(
-            description="Comma separated measurements (metres) of each site geocode from other geocodes associated with the same address persistent identifier.\n"
+            description="Comma-separated measurements (metres) of each site geocode from other geocodes associated with the same address persistent identifier.\n"
         ),
     ]
     site_planimetric_accuracy: Annotated[
-        str, Field(description="Comma separated planimetric accuracy of each site geocode.\n")
+        str, Field(description="Comma-separated planimetric accuracy of each site geocode.\n")
     ]
     elevation: Annotated[
         str,
-        Field(description="Comma separated elevation of each site geocode. This field is not currently populated.\n"),
+        Field(description="Comma-separated elevation of each site geocode. This field is not currently populated.\n"),
     ]
-    site_longitude: Annotated[str, Field(description="Comma separated longitude of each site geocode (GDA2020).\n")]
-    site_latitude: Annotated[str, Field(description="Comma separated latitude of each site geocode (GDA2020).\n")]
+    site_longitude: Annotated[str, Field(description="Comma-separated longitude of each site geocode (GDA2020).\n")]
+    site_latitude: Annotated[str, Field(description="Comma-separated latitude of each site geocode (GDA2020).\n")]
     geocode_type_priority_order: str | int
     site_geocode_priority_order: Annotated[
         str,
         Field(
-            description="Comma separated priority order of each site geocode type, 1 (most precise) to 29 (least precise), one per site geocode record.\n"
+            description="Comma-separated priority order of each site geocode type, 1 (most precise) to 29 (least precise), one per site geocode record.\n"
         ),
     ]
     locality_name: Annotated[str, Field(description="The name of the locality or suburb.\n")]
@@ -2615,10 +2616,10 @@ class GnafAddress(BaseModel):
         ),
     ]
     locality_gnaf_reliability_code: str | int
-    locality_alias_name: Annotated[str, Field(description="Comma separated alias names for the locality or suburb.\n")]
-    locality_alias_postcode: Annotated[str, Field(description="Comma separated postcodes, one per locality alias.\n")]
+    locality_alias_name: Annotated[str, Field(description="Comma-separated alias names for the locality or suburb.\n")]
+    locality_alias_postcode: Annotated[str, Field(description="Comma-separated postcodes, one per locality alias.\n")]
     locality_alias_type_code: Annotated[
-        str, Field(description="Comma separated alias type codes, one per locality alias.\n")
+        str, Field(description="Comma-separated alias type codes, one per locality alias.\n")
     ]
     locality_planimetric_accuracy: str | int
     locality_latitude: str | LocalityLatitude
@@ -2628,7 +2629,7 @@ class GnafAddress(BaseModel):
     ps_join_type_code: Annotated[
         str,
         Field(
-            description="Comma separated join type codes, one per primary/secondary link on this address. Each is 1 OR 2 when the root address:-\n\nCode 1: Automatically generated when the primary and secondary addresses share the same street number, street name (and type) and locality name components.\n\nCode 2: Manually generated where the primary and secondary addresses MAY or MAY NOT share the same street number, street name (and type) and locality name components\n"
+            description="Comma-separated join type codes, one per primary/secondary link on this address. Each is 1 OR 2 when the root address:-\n\nCode 1: Automatically generated when the primary and secondary addresses share the same street number, street name (and type) and locality name components.\n\nCode 2: Manually generated where the primary and secondary addresses MAY or MAY NOT share the same street number, street name (and type) and locality name components\n"
         ),
     ]
     state_name: Annotated[str, Field(description="The state or territory name, title cased. E.g. Tasmania.\n")]
@@ -2642,16 +2643,16 @@ class GnafAddress(BaseModel):
     gnaf_street_confidence: str | int
     street_locality_gnaf_reliability_code: str | int
     street_locality_alias_street_name: Annotated[
-        str, Field(description='Comma separated street alias names. e.g. "Poplar".\n')
+        str, Field(description='Comma-separated street alias names. e.g. "Poplar".\n')
     ]
     street_locality_alias_street_type_code: Annotated[
-        str, Field(description='Comma separated street type codes, one per street alias. e.g. "Place".\n')
+        str, Field(description='Comma-separated street type codes, one per street alias. e.g. "Place".\n')
     ]
     street_locality_alias_street_suffix_code: Annotated[
-        str, Field(description='Comma separated street suffix codes, one per street alias. e.g. "West".\n')
+        str, Field(description='Comma-separated street suffix codes, one per street alias. e.g. "West".\n')
     ]
     street_locality_alias_type_code: Annotated[
-        str, Field(description="Comma separated alias type codes, one per street alias.\n")
+        str, Field(description="Comma-separated alias type codes, one per street alias.\n")
     ]
     street_locality_boundary_extent: str | int
     street_locality_planimetric_accuracy: str | int
@@ -2659,7 +2660,7 @@ class GnafAddress(BaseModel):
     street_locality_longitude: str | StreetLocalityLongitude
     street_type_name: Annotated[str, Field(description='Abbreviation of the street type. e.g. "St".\n')]
     street_locality_alias_street_type_name: Annotated[
-        str, Field(description='Comma separated abbreviations of the street type, one per street alias. e.g. "St".\n')
+        str, Field(description='Comma-separated abbreviations of the street type, one per street alias. e.g. "St".\n')
     ]
 
 
@@ -2670,15 +2671,15 @@ class KadasterAddress(BaseModel):
     id: ID
     dataset: Annotated[str, Field(description="Dataset the address originates from.\n")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
     line_1: Annotated[
         str,
         Field(
             description='First address line: street name followed by house number.\n\nEmpty string `""` if not available.\n'
         ),
     ]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -3076,8 +3077,8 @@ class KartverketAddress(BaseModel):
     id: ID
     dataset: str
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
     line_1: Annotated[
         str,
         Field(
@@ -3090,7 +3091,7 @@ class KartverketAddress(BaseModel):
             description='Second address line. The official address text without `adressetilleggsnavn`, where line 1 carries that name.\n\nCan be empty string `""` if not present.\n'
         ),
     ]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -3212,7 +3213,7 @@ class KartverketAddress(BaseModel):
         ),
     ]
     soknenummer: Annotated[
-        str, Field(description='Unique 8 digit identifier of a parish.\n\nCan be empty string `""` if not present.\n')
+        str, Field(description='Unique 8-digit identifier of a parish.\n\nCan be empty string `""` if not present.\n')
     ]
     soknenavn: Annotated[str, Field(description='Parish name.\n\nCan be empty string `""` if not present.\n')]
     organisasjonsnummer: Annotated[
@@ -3224,7 +3225,7 @@ class KartverketAddress(BaseModel):
     tettstednummer: Annotated[
         str,
         Field(
-            description='4 digit code for tettsted (urban settlement).\n\nCan be empty string `""` if not present.\n'
+            description='4-digit code for tettsted (urban settlement).\n\nCan be empty string `""` if not present.\n'
         ),
     ]
     tettstednavn: Annotated[
@@ -3356,8 +3357,8 @@ class SdfiAddress(BaseModel):
     id: ID
     dataset: str
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -3376,7 +3377,7 @@ class SdfiAddress(BaseModel):
             description='Second address line: the supplementary city name (`supplerendebynavn`) where present.\n\nCan be empty string `""` if not present.\n'
         ),
     ]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     latitude: Latitude
     longitude: Longitude
     adresse_id: Annotated[str, Field(description="Unique address identifier assigned by the data supplier.\n")]
@@ -3424,7 +3425,7 @@ class SdfiAddress(BaseModel):
             description='Date and time from which the address is retired or suspended (may be in the future).\n\nCan be empty string `""` if not present.\n'
         ),
     ]
-    vejkode: Annotated[str, Field(description="Four digit street identifier.\n")]
+    vejkode: Annotated[str, Field(description="Four-digit street identifier.\n")]
     vejnavn: Annotated[str, Field(description="Street name.\n")]
     adresseringsvejnavn: Annotated[
         str,
@@ -3522,13 +3523,13 @@ class SdfiAddress(BaseModel):
         ),
     ]
     kommunekode: Annotated[
-        str, Field(description="Four digit identifier of the municipality in which the address is located.\n")
+        str, Field(description="Four-digit identifier of the municipality in which the address is located.\n")
     ]
     kommunenavn: Annotated[str, Field(description="Name of the municipality in which the address is located.\n")]
     landsdelsnuts3: Annotated[str, Field(description="NUTS 3 code of the province in which the address is located.\n")]
     landsdelsnavn: Annotated[str, Field(description="Name of the province in which the address is located.\n")]
     regionskode: Annotated[
-        str, Field(description="Four digit identifier of the region in which the address is located.\n")
+        str, Field(description="Four-digit identifier of the region in which the address is located.\n")
     ]
     regionsnavn: Annotated[str, Field(description="Name of the region in which the address is located.\n")]
     afstemningsområdenummer: Annotated[
@@ -3577,7 +3578,7 @@ class SdfiAddress(BaseModel):
     ]
     politikredsnavn: Annotated[str, Field(description="Name of the police district in which the address is located.\n")]
     retskredskode: Annotated[
-        str, Field(description="Four digit identifier of the judicial district in which the address is located.\n")
+        str, Field(description="Four-digit identifier of the judicial district in which the address is located.\n")
     ]
     retskredsnavn: Annotated[str, Field(description="Name of the judicial district in which the address is located.\n")]
     jordstykke_ejerlavkode: Annotated[
@@ -3727,9 +3728,9 @@ class CannarAddress(BaseModel):
     id: ID
     dataset: str
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -3933,9 +3934,9 @@ class FodbosaAddress(BaseModel):
     id: ID
     dataset: Annotated[str, Field(description="Dataset the address originates from.\n")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -4040,9 +4041,9 @@ class MoisAddress(BaseModel):
     id: ID
     dataset: Annotated[str, Field(description="Dataset the address originates from.\n")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -4214,9 +4215,9 @@ class UpujpAddress(BaseModel):
     id: ID
     dataset: Annotated[str, Field(description="Indicates the provenance of an address")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     script: Annotated[
         str,
         Field(
@@ -4468,7 +4469,7 @@ class UpujpAddress(BaseModel):
     str_evenodd: Annotated[
         str | float,
         Field(
-            description='Indicates whether the address range for this street contains even numbers, odd numbers, or both.\n\nCan be empty string `""` if not present.\n'
+            description='Indicates whether the address range for this street contains even numbers, odd numbers or both.\n\nCan be empty string `""` if not present.\n'
         ),
     ]
     str_dsc: Annotated[
@@ -4808,9 +4809,9 @@ class BevAddress(BaseModel):
     id: ID
     dataset: str
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -4946,9 +4947,9 @@ class BanAddress(BaseModel):
     id: ID
     dataset: str
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     address: Annotated[
         str,
         Field(
@@ -4958,7 +4959,7 @@ class BanAddress(BaseModel):
     line_1: Annotated[
         str | None,
         Field(
-            description="First address line (house number, suffix, and street name).\n\nCan be `null` if not present.\n"
+            description="First address line (house number, suffix and street name).\n\nCan be `null` if not present.\n"
         ),
     ]
     line_2: Annotated[
@@ -5007,9 +5008,9 @@ class SwtAddress(BaseModel):
     id: ID
     dataset: str
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     canton: Annotated[
         str,
         Field(
@@ -5154,6 +5155,15 @@ class SwtAddress(BaseModel):
     ]
 
 
+type SerpCode = Annotated[
+    str,
+    Field(
+        description="What validation changed or added when it matched a Canadian address against Canada Post data. An address can carry several codes, or none.\n\n| Code | Meaning |\n| --- | --- |\n| `postal_code_assigned` | No postal code was submitted. The returned postal code was assigned from Canada Post data. |\n| `postal_code_corrected` | The submitted postal code was wrong and has been replaced. |\n| `municipality_changed` | The returned municipality differs from the one submitted. |\n| `province_changed` | The returned province or territory differs from the one submitted. |\n| `street_corrected` | The street did not match as submitted and has been standardised to the Canada Post form, for example a direction or street type moved or spelled out differently. |\n\nA submitted value is compared without case, accents or spacing, so `Montréal` and `MONTREAL` are the same municipality. Values not submitted are never reported as changed, except the postal code, which is reported as assigned.\n\nMore codes may be added. Ignore codes you do not recognise.\n",
+        title="Canada Validation Code",
+    ),
+]
+
+
 class UsaVerifyNoMatch(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -5214,11 +5224,11 @@ type PlaceDescriptiveName = Annotated[
 
 
 type PlaceCountryIso = Annotated[
-    str, Field(description="  3 letter country code (ISO 3166-1)\n", examples=["GBR"], title="Country")
+    str, Field(description="  3-letter country code (ISO 3166-1)\n", examples=["GBR"], title="Country")
 ]
 
 
-type Cc2Item = Annotated[str, Field(description="2 letter ISO country code", max_length=2, min_length=2)]
+type Cc2Item = Annotated[str, Field(description="2-letter ISO country code", max_length=2, min_length=2)]
 
 
 class GeonamesPlace(BaseModel):
@@ -5239,7 +5249,7 @@ class GeonamesPlace(BaseModel):
     feature_class: Annotated[
         str,
         Field(
-            description="GeoNames single letter feature class (http://www.geonames.org/export/codes.html). Only two are indexed\n\n  - `A` Country, state, region\n  - `P` City, village"
+            description="GeoNames single-letter feature class (http://www.geonames.org/export/codes.html). Only two are indexed\n\n  - `A` Country, state, region\n  - `P` City, village"
         ),
     ]
     feature_code: Annotated[
@@ -5251,12 +5261,12 @@ class GeonamesPlace(BaseModel):
         ),
     ]
     country_code: Annotated[
-        str, Field(description="2 letter ISO country code. Empty string if not available", max_length=2, min_length=0)
+        str, Field(description="2-letter ISO country code. Empty string if not available", max_length=2, min_length=0)
     ]
     country_iso: Annotated[
         str,
         Field(
-            description="3 letter ISO country code derived from `country_code`. Empty string if the country cannot be resolved",
+            description="3-letter ISO country code derived from `country_code`. Empty string if the country cannot be resolved",
             max_length=3,
             min_length=0,
         ),
@@ -5279,7 +5289,7 @@ class GeonamesPlace(BaseModel):
         str, Field(description="Code for fourth level administrative division", max_length=143, min_length=0)
     ]
     population: Annotated[
-        str, Field(description="Population at place. Represented as a string as it can be larger than a 32 bit integer")
+        str, Field(description="Population at place. Represented as a string as it can be larger than a 32-bit integer")
     ]
     elevation: Annotated[int | None, Field(description="Elevation in metres. `null` if not available")]
     dem: Annotated[
@@ -5337,7 +5347,7 @@ class Licensee(BaseModel):
     createdAt: Annotated[
         str, Field(description="Timestamp for when the licensee was created", examples=["2016-01-21T17:14:49.971Z"])
     ]
-    name: Annotated[str, Field(description="Licensee individual or organisation name", examples=["Acme Inc"])]
+    name: Annotated[str, Field(description="Licensee individual or company name", examples=["Acme Inc"])]
     address: Annotated[
         str,
         Field(
@@ -5389,7 +5399,12 @@ class Email(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    result: str
+    result: Annotated[
+        str,
+        Field(
+            description="`not_deliverable` when the address was found not to accept email, otherwise `deliverable`. Agrees with `deliverable`"
+        ),
+    ]
     deliverable: Annotated[bool, Field(description="Returns `true` if the email can be delivered")]
     disposable: Annotated[
         bool, Field(description="Returns `true` if email comes from a disposable email service like temp-mail")
@@ -5400,7 +5415,7 @@ class Email(BaseModel):
     role: Annotated[
         bool,
         Field(
-            description="Returns `true` if email address represents an organisational role like `admin`, `support`, `postmaster` etc"
+            description="Returns `true` if the address belongs to a role rather than a person, such as `admin`, `support` or `postmaster`"
         ),
     ]
     catchall: Annotated[
@@ -5419,7 +5434,12 @@ class UnknownEmail(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    result: str
+    result: Annotated[
+        str,
+        Field(
+            description="`unknown`: the address could not be checked. Every other field is null and `suggestions` is empty"
+        ),
+    ]
     deliverable: Annotated[None, Field(description="Deliverability is not known")]
     disposable: Annotated[None, Field(description="Disposability is not known")]
     free: Annotated[None, Field(description="Free email provider is not known")]
@@ -5479,11 +5499,16 @@ class InvalidPhoneNumber(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    valid: Literal[False]
+    valid: Annotated[
+        Literal[False],
+        Field(
+            description="`false`: the number cannot be parsed or is not a valid phone number. Every other field is null"
+        ),
+    ]
     national_format: Annotated[None, Field(description="Phone number formatted to local standard")]
     international_format: Annotated[None, Field(description="Phone number formatted to international standard")]
-    iso_country: Annotated[None, Field(description="Country code in 3 letter ISO format")]
-    iso_country_2: Annotated[None, Field(description="Country code in 2 letter ISO format")]
+    iso_country: Annotated[None, Field(description="Country code in 3-letter ISO format")]
+    iso_country_2: Annotated[None, Field(description="Country code in 2-letter ISO format")]
     country: Annotated[None, Field(description="Full country name")]
     current_carrier: Annotated[
         None,
@@ -5631,10 +5656,10 @@ class EcadAddress(BaseModel):
     )
     id: ID
     dataset: str
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     line_1: Annotated[str, Field(description="Address Line 1", max_length=200, min_length=0)]
     line_2: Annotated[str, Field(description="Address Line 2", max_length=200, min_length=0)]
     line_3: Annotated[str, Field(description="Address Line 3", max_length=200, min_length=0)]
@@ -5698,7 +5723,7 @@ class EcadAddress(BaseModel):
     secondary_thoroughfare: Annotated[
         str,
         Field(
-            description="It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.\n\nSecondary thoroughfare are generally used to assist locating a primary thoroughfare.",
+            description="It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.\n\nSecondary thoroughfares are generally used to assist locating a primary thoroughfare.",
             max_length=40,
             min_length=0,
         ),
@@ -5722,7 +5747,7 @@ class EcadAddress(BaseModel):
     tertiary_locality: Annotated[
         str,
         Field(
-            description='Also known as the Post Town.\n\nThe name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".\n\nThe post town is a significant element of the Postal Address, however it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."',
+            description='Also known as the Post Town.\n\nThe name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".\n\nThe post town is a significant element of the Postal Address, but it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."',
             max_length=40,
             min_length=0,
         ),
@@ -5738,7 +5763,7 @@ class EcadAddress(BaseModel):
     eircode: Annotated[
         str,
         Field(
-            description="The seven character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. `A65 F4E2`.\n\nThe Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.",
+            description="The seven-character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. `A65 F4E2`.\n\nThe Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.",
             max_length=60,
             min_length=0,
         ),
@@ -5811,7 +5836,7 @@ class EcadAddress(BaseModel):
     post_town: Annotated[
         str,
         Field(
-            description='The name of the post town associated with the premises for postal delivery purposes. Returned in the language given by `language`, and mirrors `tertiary_locality` for this dataset.\n\nThe post town is a significant element of the Postal Address, however it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as post towns, chosen because of their accessibility and convenience."',
+            description='The name of the post town associated with the premises for postal delivery purposes. Returned in the language given by `language`, and mirrors `tertiary_locality` for this dataset.\n\nThe post town is a significant element of the Postal Address, but it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as post towns, chosen because of their accessibility and convenience."',
             min_length=0,
         ),
     ]
@@ -5841,21 +5866,21 @@ class EcadAddress(BaseModel):
     address_type: Annotated[
         str,
         Field(
-            description="Addresses points can assume one of the following values:\n\n- Residential Address Point. This type of address point has one residential addresses associated with it.\n- Non-Residential Address Point. This type of address point has one or more non-residential address (business, club or other organisation) associated with it.\n- Mixed Address Point. This is a special case where the residential and non residential addresses in the building are essentially the same address. The typical example is a farm house on an active farm. It is important to note that this is a special case. In general a building with both residential and non-residential addresses (e.g. an apartment over a shop) will receive two address points, one commercial and one residential, and hence two Eircodes.\n\nBuildings can contain multiple address points of type Residential and/or Non-Residential.",
+            description="Address points can assume one of the following values:\n\n- Residential Address Point. This type of address point has one residential address associated with it.\n- Non-Residential Address Point. This type of address point has one or more non-residential addresses (business, club or other organisation) associated with it.\n- Mixed Address Point. This is a special case where the residential and non-residential addresses in the building are essentially the same address. The typical example is a farmhouse on an active farm. It is important to note that this is a special case. In general a building with both residential and non-residential addresses (e.g. an apartment over a shop) will receive two address points, one commercial and one residential, and hence two Eircodes.\n\nBuildings can contain multiple address points of type Residential and/or Non-Residential.",
             min_length=0,
         ),
     ]
     building_address_type: Annotated[
         str,
         Field(
-            description="The building type can assume one of the following values:\n\n- Single Occupancy Residential Building. This type of building contains one residential address.\n- Multi Occupancy Residential Building. This type of building contains multiple residential addresses.\n- Single Occupancy Non-Residential Building. This type of building contains one non-residential address (business, club or other organisation).\n- Multi Occupancy Non-Residential Building. This type of building contains multiple non-residential addresses (business, club or other organisation).\n- Multi Occupancy Mixed Use Building. This type of building contains multiple residential and non- residential addresses.\n\nBuildings can also have a more specific address types such as a Hospital, School, Shopping Centre, etc.",
+            description="The building type can assume one of the following values:\n\n- Single Occupancy Residential Building. This type of building contains one residential address.\n- Multi Occupancy Residential Building. This type of building contains multiple residential addresses.\n- Single Occupancy Non-Residential Building. This type of building contains one non-residential address (business, club or other organisation).\n- Multi Occupancy Non-Residential Building. This type of building contains multiple non-residential addresses (business, club or other organisation).\n- Multi Occupancy Mixed Use Building. This type of building contains multiple residential and non-residential addresses.\n\nBuildings can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.",
             min_length=0,
         ),
     ]
     building_group_address_type: Annotated[
         str,
         Field(
-            description="The building group type can be:\n\n- Residential Building Group. This type of building group contains buildings with residential addresses only.\n- Non-Residential Building Group This type of building group contains buildings with non-residential addresses (business, club or other organisation) only.\n- Mixed Building Group. This type of building group contains buildings with residential and non-residential addresses. Can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.\n\nBuilding groups can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.",
+            description="The building group type can be:\n\n- Residential Building Group. This type of building group contains buildings with residential addresses only.\n- Non-Residential Building Group. This type of building group contains buildings with non-residential addresses (business, club or other organisation) only.\n- Mixed Building Group. This type of building group contains buildings with residential and non-residential addresses. Can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.\n\nBuilding groups can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.",
             min_length=0,
         ),
     ]
@@ -5945,10 +5970,10 @@ class EircBase(BaseModel):
     )
     id: ID
     dataset: Annotated[str, Field(description="Source of address")]
-    country_iso: Annotated[str, Field(description="  3 letter country code (ISO 3166-1)\n")]
-    country_iso_2: Annotated[str, Field(description=" 2 letter country code (ISO 3166-1)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
     country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
-    language: Annotated[str, Field(description="Language represented by 2 letter ISO Code (639-1)\n")]
+    language: Annotated[str, Field(description="Language represented by 2-letter ISO Code (639-1)\n")]
     line_1: Annotated[str, Field(description="Address Line 1", max_length=200, min_length=0)]
     line_2: Annotated[str, Field(description="Address Line 2", max_length=200, min_length=0)]
     line_3: Annotated[str, Field(description="Address Line 3", max_length=200, min_length=0)]
@@ -6012,7 +6037,7 @@ class EircBase(BaseModel):
     secondary_thoroughfare: Annotated[
         str,
         Field(
-            description="It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.\n\nSecondary thoroughfare are generally used to assist locating a primary thoroughfare.",
+            description="It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.\n\nSecondary thoroughfares are generally used to assist locating a primary thoroughfare.",
             max_length=40,
             min_length=0,
         ),
@@ -6036,7 +6061,7 @@ class EircBase(BaseModel):
     tertiary_locality: Annotated[
         str,
         Field(
-            description='Also known as the Post Town.\n\nThe name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".\n\nThe post town is a significant element of the Postal Address, however it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."',
+            description='Also known as the Post Town.\n\nThe name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".\n\nThe post town is a significant element of the Postal Address, but it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:\n\n"A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."',
             max_length=40,
             min_length=0,
         ),
@@ -6052,7 +6077,7 @@ class EircBase(BaseModel):
     eircode: Annotated[
         str,
         Field(
-            description="The seven character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. `A65 F4E2`.\n\nThe Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.",
+            description="The seven-character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. `A65 F4E2`.\n\nThe Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.",
             max_length=60,
             min_length=0,
         ),
@@ -6067,6 +6092,58 @@ class EircBase(BaseModel):
     ]
     longitude: Longitude
     latitude: Latitude
+
+
+class SerpAddress(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    dataset: Annotated[str, Field(description="Identifies the address as validated against Canada Post data")]
+    country: Annotated[str, Field(description="  Full country names (ISO 3166)\n")]
+    country_iso: Annotated[str, Field(description="  3-letter country code (ISO 3166-1)\n")]
+    country_iso_2: Annotated[str, Field(description=" 2-letter country code (ISO 3166-1)\n")]
+    address_line: Annotated[
+        str,
+        Field(
+            description='Standardised delivery address line: civic number and street (`100 QUEEN ST W`). A unit number submitted on the first address line stays on this line.\n\nCan be empty string `""` if not present.\n'
+        ),
+    ]
+    last_line: Annotated[
+        str,
+        Field(
+            description='Standardised last line: municipality, province code and postal code (`TORONTO ON M5H 2N2`).\n\nCan be empty string `""` if not present.\n'
+        ),
+    ]
+    municipality: Annotated[str, Field(description='Municipality.\n\nCan be empty string `""` if not present.\n')]
+    province_code: Annotated[
+        str,
+        Field(
+            description='Two letter province or territory code (`ON`).\n\nCan be empty string `""` if not present.\n'
+        ),
+    ]
+    postal_code: Annotated[
+        str,
+        Field(
+            description='Postal code, with a space between the forward sortation area and the local delivery unit (`M5H 2N2`).\n\nCan be empty string `""` if not present.\n'
+        ),
+    ]
+    civic_number: Annotated[str, Field(description='Civic number.\n\nCan be empty string `""` if not present.\n')]
+    unit_number: Annotated[
+        str, Field(description='Unit or suite number.\n\nCan be empty string `""` if not present.\n')
+    ]
+    street_name: Annotated[str, Field(description='Street name.\n\nCan be empty string `""` if not present.\n')]
+    street_type: Annotated[
+        str, Field(description='Street type (`ST`, `AVE`).\n\nCan be empty string `""` if not present.\n')
+    ]
+    street_direction: Annotated[
+        str,
+        Field(
+            description='Street direction following the street name (`W`).\n\nCan be empty string `""` if not present.\n'
+        ),
+    ]
+    codes: Annotated[
+        list[SerpCode], Field(description="What validation changed or added. Empty array `[]` when nothing changed.\n")
+    ]
 
 
 class PlaceSuggestion(BaseModel):
@@ -6100,15 +6177,17 @@ class PhoneNumber(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    valid: Literal[True]
+    valid: Annotated[
+        Literal[True], Field(description="`true`: the number is a valid phone number, described by the other fields")
+    ]
     national_format: Annotated[
         str, Field(description="Phone number formatted to local standard", examples=["07700 900000"])
     ]
     international_format: Annotated[
         str, Field(description="Phone number formatted to international standard", examples=["+44 7700 900000"])
     ]
-    iso_country: Annotated[str, Field(description="Country code in 3 letter ISO format", examples=["GBR"])]
-    iso_country_2: Annotated[str, Field(description="Country code in 2 letter ISO format", examples=["GB"])]
+    iso_country: Annotated[str, Field(description="Country code in 3-letter ISO format", examples=["GBR"])]
+    iso_country_2: Annotated[str, Field(description="Country code in 2-letter ISO format", examples=["GB"])]
     country: Annotated[str, Field(description="Full country name", examples=["United Kingdom"])]
     current_carrier: Annotated[
         Carrier | None,
@@ -6169,6 +6248,7 @@ type NativeRecord = Annotated[
     | Annotated[BevAddress, Tag("BevAddress")]
     | Annotated[BanAddress, Tag("BanAddress")]
     | Annotated[SwtAddress, Tag("SwtAddress")]
+    | Annotated[SerpAddress, Tag("SerpAddress")]
     | Annotated[dict[str, Any], Tag("unknown")],
     Discriminator(
         _dataset_tag(
@@ -6206,6 +6286,7 @@ type NativeRecord = Annotated[
                 "bev": "BevAddress",
                 "ban": "BanAddress",
                 "swt": "SwtAddress",
+                "serp": "SerpAddress",
             }
         )
     ),
@@ -6260,14 +6341,14 @@ class Address(BaseModel):
     zip_code: Annotated[
         str,
         Field(
-            description="Postal code identifying the delivery area. For US addresses this is the 5-digit ZIP Code.",
+            description="Postal code identifying the delivery area. For US addresses this is the 5-digit ZIP Code. Outside the USA, the full postal code.",
             title="ZIP Code",
         ),
     ]
     zip_plus_4_code: Annotated[
         str,
         Field(
-            description="Nine-digit code that identifies a small geographic delivery area serviceable by a single carrier; appears in the last line of the address on a mail piece. USPS addresses only.",
+            description="Nine-digit code that identifies a small geographic delivery area serviceable by a single carrier; appears in the last line of the address on a mail piece. Outside the USA, the full postal code, the same as `zip_code`.",
             title="ZIP + 4 Code",
         ),
     ]
@@ -6437,23 +6518,23 @@ class Address(BaseModel):
         ),
     ]
     finance_number: Annotated[
-        str | float,
+        str | int,
         Field(
-            description="A code assigned to USPS facilities (primarily Post Offices) to collect cost and statistical data and compile revenue and expense data.",
+            description="A code assigned to USPS facilities (primarily Post Offices) to collect cost and statistical data and compile revenue and expense data. Returned as an integer, so leading zeros are dropped: pad to 6 digits to recover the code. An empty string if not available.",
             title="Finance Number",
         ),
     ]
     congressional_district_number: Annotated[
-        str | float,
+        str | int,
         Field(
-            description='A standard value identifying a geographic area within the United States served by a member of the U.S. House of Representatives. Blank for APO/FPO/DPO addresses. If there is only one member of Congress within a state, the code will be "AL" (at large).',
+            description="A standard value identifying a geographic area within the United States served by a member of the U.S. House of Representatives, returned as an integer, e.g. `12`. An empty string for APO/FPO/DPO addresses and for states with a single at-large member.",
             title="Congressional District Number",
         ),
     ]
     county_number: Annotated[
-        str | float,
+        str | int,
         Field(
-            description='The Federal Information Processing Standard (FIPS) code assigned to a given county or parish within a state. In Alaska it identifies a region within the state. Blank for APO/FPO/DPO addresses whose record type is "S", "H" or "F".',
+            description='The 3-digit Federal Information Processing Standard (FIPS) code of the county or parish within its state. In Alaska it identifies a region within the state. Returned as an integer, so leading zeros are dropped: `61` is FIPS code `061`. Pad to 3 digits to recover the code. An empty string for APO/FPO/DPO addresses whose record type is "S", "H" or "F".',
             title="County Number",
         ),
     ]
@@ -6488,7 +6569,7 @@ class UsaVerifyMatch(BaseModel):
     fit: Annotated[
         float,
         Field(
-            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. Fit and `confidence` are usually equal. Base decisions on `confidence`.\n",
+            description="A score between 0 and 1.\n\nIn the United States it comes from the CASS result and equals `confidence` except for a valid but non-deliverable address, which scores fit 1 and `confidence` 0. Base decisions on `confidence`.\n\nElsewhere it is the share of your query found in the matched address. Words you sent that the address lacks lower it. Address elements you left out do not. `confidence` measures the reverse, so a correct match often has a fit of 1 and a lower `confidence`. Read the two together: either alone can rate a wrong address highly.\n",
             ge=0.0,
             le=1.0,
         ),
@@ -6496,7 +6577,7 @@ class UsaVerifyMatch(BaseModel):
     confidence: Annotated[
         float,
         Field(
-            description="A confidence score represented as a number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements.\n",
+            description="A score between 0 and 1.\n\nIn the United States it comes from the CASS result: 1 for an exact match, 0.8 for a match missing unit details (default ZIP+4) and 0 for a valid but non-deliverable address or a no-match.\n\nElsewhere it is the share of the matched address found in your query, so address elements you left out lower it. In Great Britain and the Isle of Man it is lowered further when another address matches almost as well. A match can score 0, and is still charged.\n",
             ge=0.0,
             le=1.0,
         ),
@@ -6514,7 +6595,13 @@ class UsaVerifyMatch(BaseModel):
     address_line_two: Annotated[str, Field(description="Secondary address information\n", examples=[""])]
     city: Annotated[str, Field(description="City name\n", examples=["Alamogordo"])]
     state: Annotated[str, Field(description="State name\n", examples=["NM"])]
-    zip_code: Annotated[str, Field(description="ZIP code\n", examples=["88310-5631"])]
+    zip_code: Annotated[
+        str,
+        Field(
+            description="ZIP+4 code (ZIP-ZIP4) when the address matches to a ZIP+4, such as `88310-5631`, otherwise the 5-digit ZIP code. Outside the United States, the postal code\n",
+            examples=["88310-5631"],
+        ),
+    ]
     country_iso_2: Annotated[str, Field(description="2-letter ISO country code\n", examples=["US"])]
 
 

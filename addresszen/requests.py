@@ -60,6 +60,7 @@ class UpdateKeyDetailsDatasets(TypedDict):
     nip: NotRequired[bool]
     gbrcleanse: NotRequired[bool]
     uspscleanse: NotRequired[bool]
+    serp: NotRequired[bool]
 
 
 class CreateLicenseeDaily(TypedDict):

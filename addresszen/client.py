@@ -73,6 +73,7 @@ INPUTS: dict[str, dict[str, Any]] = {
                 "nip": {"type": "boolean"},
                 "gbrcleanse": {"type": "boolean"},
                 "uspscleanse": {"type": "boolean"},
+                "serp": {"type": "boolean"},
             },
         },
     },
@@ -160,7 +161,6 @@ INPUTS: dict[str, dict[str, Any]] = {
         "key": {"type": "string"},
         "licensee": {"type": "string"},
         "user_token": {"type": "string"},
-        "name": {"type": "string"},
         "address": {"type": "string"},
         "postcode": {"type": "string"},
         "whitelist": {"type": "array", "items": {"type": "string"}},
@@ -320,7 +320,7 @@ class AddressZen(Transport):
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
         start: Optional. A start date/time in the form of a UNIX Timestamp in milliseconds. E.g. `1418556452651` minimum=0
         end: Optional. An end date/time in the form of a UNIX Timestamp in milliseconds. E.g. `1418556477882` minimum=0
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags. Counts only lookups that were recorded with every tag listed, so `checkout,mobile` counts lookups tagged both `checkout` and `mobile`.
         licensee: Optional. Uniquely identifies a licensee.
 
         Raises APIError, TransportError or ProtocolError on failure.
@@ -388,7 +388,7 @@ class AddressZen(Transport):
         """Verify Address.
 
         POST /verify/addresses. Returns the result payload.
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
         remove_firm: Optional. Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
         context: Optional. Identify the country of the address to verify. Defaults to United States (USA)
         query: Required. Address input to verify.
@@ -459,15 +459,15 @@ class AddressZen(Transport):
         bias_lonlat: Optional. Bias search to a geospatial circle determined by an origin and radius in meters. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in meters]. Only one geospatial bias may be provided.
         bias_ip: Optional. Biases search based on approximate geolocation of IP address. enum=['true']
         box: Optional. Restrict search to a geospatial box determined by the 'top-left' and 'bottom-right' geolocations.
-        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP.
-        postal_code_2: Optional. Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three digit ZIP prefix (sectional center), e.g. `941` for San Francisco.
-        postal_code_3: Optional. Restrict results to addresses with a matching short postal code. For US addresses this is the five digit ZIP code.
+        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine-digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five-digit ZIP.
+        postal_code_2: Optional. Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three-digit ZIP prefix (sectional center), e.g. `941` for San Francisco.
+        postal_code_3: Optional. Restrict results to addresses with a matching short postal code. For US addresses this is the five-digit ZIP code.
         city: Optional. Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses.
         state: Optional. Restrict results to addresses in the named state, province or region, e.g. `California`. Case and spaces are ignored.
-        state_code: Optional. Restrict results to addresses with a matching state or region code, e.g. the two letter USPS state abbreviation `CA`. Case is ignored.
-        bias_postal_code: Optional. Boost addresses with a matching full postal code (nine digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
-        bias_postal_code_2: Optional. Boost addresses whose postal code starts with the given segment (three digit ZIP prefix for US addresses).
-        bias_postal_code_3: Optional. Boost addresses with a matching short postal code (five digit ZIP for US addresses).
+        state_code: Optional. Restrict results to addresses with a matching state or region code, e.g. the two-letter USPS state abbreviation `CA`. Case is ignored.
+        bias_postal_code: Optional. Boost addresses with a matching full postal code (nine-digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
+        bias_postal_code_2: Optional. Boost addresses whose postal code starts with the given segment (three-digit ZIP prefix for US addresses).
+        bias_postal_code_3: Optional. Boost addresses with a matching short postal code (five-digit ZIP for US addresses).
         bias_city: Optional. Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
         bias_state: Optional. Boost addresses in the named state, province or region.
         bias_state_code: Optional. Boost addresses with a matching state or region code, e.g. `CA`.
@@ -575,8 +575,8 @@ class AddressZen(Transport):
         GET /autocomplete/addresses/{address}/usa. Returns the result payload.
         address: Required. ID of address suggestion provided by the API to fully retrieve.
         licensee: Optional. Uniquely identifies a licensee.
-        filter: Optional. Comma separated whitelist of address elements to return.
-        tags: Optional. A comma separated list of tags to query over.
+        filter: Optional. Comma-separated list of the address elements to return.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
         remove_firm: Optional. Removes firm names from the address lines (`line_1`, `line_2`, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
 
         Raises APIError, TransportError or ProtocolError on failure.
@@ -617,8 +617,8 @@ class AddressZen(Transport):
 
         GET /places. Returns the result payload.
         query: Required. Specifies the place to query. `q` is accepted as an alias.
-        country_iso: Optional. Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-        bias_country_iso: Optional. **Bias by country ISO code** Boost addresses in the given country, as a 3 letter ISO 3166-1 code. Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
+        country_iso: Optional. Filter by country ISO code. Uses 3-letter country code (ISO 3166-1) standard.
+        bias_country_iso: Optional. **Bias by country ISO code** Boost addresses in the given country, as a 3-letter ISO 3166-1 code. Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
         bias_lonlat: Optional. Bias search to a geospatial circle determined by an origin and radius in meters. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in meters]. Only one geospatial bias may be provided.
         bias_ip: Optional. Biases search based on approximate geolocation of IP address. enum=['true']
 
@@ -658,7 +658,7 @@ class AddressZen(Transport):
 
         GET /places/{place}. Returns the result payload.
         place: Required. ID of place suggestion
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
@@ -730,7 +730,7 @@ class AddressZen(Transport):
         POST /keys/{key}/licensees. Returns the result payload.
         key: Required. The API Key. Begins `ak_`.
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
-        name: Optional. Licensee individual or organisation name
+        name: Optional. Licensee individual or company name
         address: Optional. Licensee's first, second and third line address as well as post town concatenated by commas
         postcode: Optional. Licensee's postcode
         whitelist: Optional. A list of allowed URLs. An empty list disables the check.
@@ -810,7 +810,6 @@ class AddressZen(Transport):
         licensee: str,
         *,
         user_token: str,
-        name: str | None = None,
         address: str | None = None,
         postcode: str | None = None,
         whitelist: list[str] | None = None,
@@ -822,7 +821,6 @@ class AddressZen(Transport):
         key: Required. The API Key. Begins `ak_`.
         licensee: Required. Uniquely identifies a licensee.
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
-        name: Optional. Licensee individual or organisation name
         address: Optional. Licensee's first, second and third line address as well as post town concatenated by commas
         postcode: Optional. Licensee's postcode
         whitelist: Optional. A list of allowed URLs. An empty list disables the check.
@@ -835,7 +833,6 @@ class AddressZen(Transport):
             key=key,
             licensee=licensee,
             user_token=user_token,
-            name=name,
             address=address,
             postcode=postcode,
             whitelist=whitelist,
@@ -849,9 +846,7 @@ class AddressZen(Transport):
                     "POST",
                     f"/keys/{segment(key)}/licensees/{segment(licensee)}",
                     token=user_token,
-                    body=fields(
-                        {"name": name, "address": address, "postcode": postcode, "whitelist": whitelist, "daily": daily}
-                    ),
+                    body=fields({"address": address, "postcode": postcode, "whitelist": whitelist, "daily": daily}),
                 ),
                 "update_licensee",
             ),
@@ -996,7 +991,7 @@ class AddressZen(Transport):
 
         GET /emails. Returns the result payload.
         query: Required. Specifies the email address to validate
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
@@ -1018,7 +1013,7 @@ class AddressZen(Transport):
         GET /phone_numbers. Returns the result payload.
         query: Required. Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, US phone numbers should be prefixed with `+1`, `1` or `001`.
         current_carrier: Optional. When set to `true`, the API retrieves and populates the current network of the phone number. enum=['true']
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
