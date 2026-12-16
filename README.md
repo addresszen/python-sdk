@@ -70,7 +70,7 @@ All SDK request failures derive from `ClientError`:
 
 A result that does not match the response schema, such as one missing a required field, is returned unvalidated with a `ResponseValidationWarning` naming the field paths. Matching fields stay typed. `warnings.simplefilter("error", ResponseValidationWarning)` makes it raise instead.
 
-HTTP 429 and HTTP 503 with API code 5030 raise `RateLimitError`. Other 5xx responses raise `ServerError`. Exception strings include the API's `message`, for example `API request failed (HTTP 404, code 4040): Postcode not found`, and omit credentials and request URLs. `body` may contain caller input.
+HTTP 429, and HTTP 503 with no API code (the per-IP rate limit), raise `RateLimitError`. Other 5xx responses raise `ServerError`. Exception strings include the API's `message`, for example `API request failed (HTTP 404, code 4040): Postcode not found`, and omit credentials and request URLs. `body` may contain caller input.
 
 There are no automatic retries. A timeout may occur after a lookup was processed. Choose retry behavior in the application and bound attempts; `Retry-After` can be seconds or an HTTP date. Inputs are checked against the spec before the network call: a missing argument, wrong type or unknown settings key raises `TypeError`, and an out-of-range number, string length or pattern raises `ValueError`. Option values the SDK does not list yet pass through to the API.
 

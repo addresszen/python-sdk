@@ -231,7 +231,9 @@ class Transport:
         body: Mapping[str, object] | None = None,
         result_shape: Literal["object", "array", "csv"] = "object",
         token: str | None = None,
+        envelope: bool = False,
     ) -> object:
+        """The checked result, or with envelope=True the whole success envelope around it."""
         params: dict[str, Any] = {}
         for key, value in fields(query or {}).items():
             params[key] = (
@@ -241,15 +243,16 @@ class Transport:
         headers = {"Authorization": f"Bearer {token}"} if token else None
         try:
             response = self._http.request(method, path.lstrip("/"), params=params, json=body, headers=headers)
-        except httpx.RequestError:
-            raise TransportError("Request failed before a response was received; no retry was made") from None
+        except httpx.RequestError as error:
+            # The cause's .request carries the URL and Authorization header; keep them out of the message.
+            raise TransportError("Request failed before a response was received; the SDK did not retry") from error
         try:
             payload: object = response.json()
         except ValueError:
             payload = None
-        envelope = cast("dict[str, Any]", payload) if isinstance(payload, dict) else {}
+        body = cast("dict[str, Any]", payload) if isinstance(payload, dict) else {}
         if not 200 <= response.status_code < 300:
-            raise error_for(response.status_code, envelope, response.headers.get("Retry-After"))
+            raise error_for(response.status_code, body, response.headers.get("Retry-After"))
         if response.status_code != 200:
             raise ProtocolError(f"Unexpected success status {response.status_code}")
         if result_shape == "csv":
@@ -259,10 +262,10 @@ class Transport:
             if media_type != "text/csv":
                 raise ProtocolError("Expected a CSV response")
             return response.text
-        if envelope.get("code") != 2000 or "result" not in envelope or envelope["result"] is None:
+        if body.get("code") != 2000 or "result" not in body or body["result"] is None:
             raise ProtocolError("Expected a JSON success envelope with code 2000 and a result")
-        result = envelope["result"]
+        result = body["result"]
         expected = list if result_shape == "array" else dict
         if not isinstance(result, expected):
             raise ProtocolError(f"Expected result to be a JSON {result_shape}")
-        return cast("list[object] | dict[str, object]", result)
+        return body if envelope else cast("list[object] | dict[str, object]", result)

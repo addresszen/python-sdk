@@ -10,7 +10,10 @@ class ClientError(Exception):
 
 
 class TransportError(ClientError):
-    """The request failed before an HTTP response was available. Not retried."""
+    """The request failed before an HTTP response was available. Not retried.
+
+    __cause__ is the HTTPX exception, e.g. httpx.TimeoutException for a timeout.
+    """
 
 
 class ProtocolError(ClientError):
@@ -63,15 +66,19 @@ class NotFoundError(APIError):
 
 
 class RateLimitError(APIError):
-    """HTTP 429 or API throttling code 5030. Retry-After is preserved verbatim."""
+    """HTTP 429, or 503 with no API code (the per-IP rate limit). Retry-After is preserved verbatim.
+
+    code tells 429s apart: 4290 is a server-side timeout, 4291 a flagged key that a retry will not clear.
+    """
 
 
 class ServerError(APIError):
-    """HTTP 5xx without a recognised throttling code."""
+    """Any other HTTP 5xx, including a 503 with an API code."""
 
 
 def error_for(status: int, body: dict[str, Any], retry_after: str | None) -> APIError:
-    if status == 429 or (status == 503 and body.get("code") == 5030):
+    # The edge rate limit is a 503 with no JSON body; a 503 with a code is an outage.
+    if status == 429 or (status == 503 and not body.get("code")):
         cls = RateLimitError
     elif status >= 500:
         cls = ServerError

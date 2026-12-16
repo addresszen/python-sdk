@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 (2026-12-15)
+
+### Bug Fixes
+
+* Keep the HTTPX exception as the cause of TransportError
+* Raise RateLimitError for a 503 with no API code
+
 ## 0.5.0 (2026-12-14)
 
 ### Features
