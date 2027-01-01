@@ -4991,7 +4991,12 @@ class BanAddress(BaseModel):
     ]
     alias: Annotated[str | None, Field(description="Address alias\n")]
     nom_ld: Annotated[str | None, Field(description="Lieu-dit (named place) label\n")]
-    libelle_acheminement: Annotated[str | None, Field(description="Postal routing label\n")]
+    libelle_acheminement: Annotated[
+        str | None,
+        Field(
+            description="Delivery town as La Poste prints it on the last line of an address, in capitals. It can differ from `nom_commune`: for 35 rue de Rivoli, 75004 Paris it is `PARIS` while `nom_commune` is `Paris 4e Arrondissement`. Use this field, not the commune or locality name, for the town on a postal label.\n"
+        ),
+    ]
     nom_afnor: Annotated[str | None, Field(description="AFNOR-normalised street name\n")]
     source_position: Annotated[str | None, Field(description="Source of position data (`commune`, `IGN`, etc.)\n")]
     source_nom_voie: Annotated[str | None, Field(description="Source of street name data\n")]
@@ -6577,7 +6582,7 @@ class UsaVerifyMatch(BaseModel):
     confidence: Annotated[
         float,
         Field(
-            description="A score between 0 and 1.\n\nIn the United States it comes from the CASS result: 1 for an exact match, 0.8 for a match missing unit details (default ZIP+4) and 0 for a valid but non-deliverable address or a no-match.\n\nElsewhere it is the share of the matched address found in your query, so address elements you left out lower it. In Great Britain and the Isle of Man it is lowered further when another address matches almost as well. A match can score 0, and is still charged.\n",
+            description="A score between 0 and 1.\n\nIn the United States it comes from the CASS result: 1 for an exact match, 0.8 for a match missing unit details (default ZIP+4) and 0 for a valid but non-deliverable address or a no-match.\n\nElsewhere it is the share of the matched address found in your query, so address elements you left out lower it. In Great Britain, Guernsey, Jersey and the Isle of Man it is lowered further when another address matches almost as well. A match can score 0, and is still charged.\n",
             ge=0.0,
             le=1.0,
         ),

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 (2026-12-31)
+
+### Bug Fixes
+
+* Let the API cap an address search limit over 100
+
 ## 0.5.1 (2026-12-15)
 
 ### Bug Fixes

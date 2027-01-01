@@ -105,7 +105,7 @@ INPUTS: dict[str, dict[str, Any]] = {
         "query": {"type": "string", "maxLength": 150},
         "dataset": {"type": "array", "items": {"type": "string"}},
         "context": {"type": "string"},
-        "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+        "limit": {"type": "integer", "minimum": 1},
         "bias_lonlat": {"type": "string"},
         "bias_ip": {"type": "string"},
         "box": {"type": "string"},
